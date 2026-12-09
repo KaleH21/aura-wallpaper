@@ -1,0 +1,19 @@
+---
+import { localPath, type Locale } from '../../config/site'
+import Icon from '../ui/Icon.astro'
+
+const { locale, path } = Astro.props as { locale: Locale; path: string }
+const nextLocale = locale === 'en' ? 'vi' : 'en'
+const nextLanguage = nextLocale === 'vi' ? 'Tiếng Việt' : 'English'
+---
+
+<a
+  class="icon-action"
+  href={localPath(nextLocale, path)}
+  lang={nextLocale}
+  hreflang={nextLocale}
+  aria-label={nextLanguage}
+  title={nextLanguage}
+>
+  <Icon name="globe" size={20} />
+</a>

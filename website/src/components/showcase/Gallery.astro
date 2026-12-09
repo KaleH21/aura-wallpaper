@@ -26,7 +26,7 @@ const groups = {
     {wallpapers.map((wallpaper) => (
       <figure data-category={wallpaper.category}>
         <a href={wallpaper.image.src} data-lightbox data-alt={wallpaper.alt[locale]} aria-label={wallpaper.name}>
-          <Picture src={wallpaper.image} formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(max-width: 600px) 44vw, (max-width: 950px) 43vw, 24vw" alt={wallpaper.alt[locale]} loading="lazy" />
+          <Picture src={wallpaper.image} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 720]} sizes="(max-width: 58rem) 45vw, (max-width: 83rem) 23vw, 19rem" alt={wallpaper.alt[locale]} loading="lazy" decoding="async" />
         </a>
         <figcaption><strong>{wallpaper.name}</strong><span>{groups[wallpaper.category]}</span></figcaption>
       </figure>

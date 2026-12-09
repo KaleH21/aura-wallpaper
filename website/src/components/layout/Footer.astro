@@ -1,6 +1,7 @@
 ---
 import { asset, githubUrl, localPath, type Locale } from '../../config/site'
 import { pages } from '../../i18n/marketing'
+import LanguageSwitch from './LanguageSwitch.astro'
 
 const { locale, path } = Astro.props as { locale: Locale; path: string }
 const vi = locale === 'vi'
@@ -20,10 +21,7 @@ const github = githubUrl()
     </div>
     <div class="footer-meta">
       <small>© {new Date().getUTCFullYear()} AuraWallpaper</small>
-      <div class="actions">
-        <a lang="en" hreflang="en" href={localPath('en', path)} aria-current={!vi ? 'page' : undefined}>English</a>
-        <a lang="vi" hreflang="vi" href={localPath('vi', path)} aria-current={vi ? 'page' : undefined}>Tiếng Việt</a>
-      </div>
+      <LanguageSwitch locale={locale} path={path} />
     </div>
   </div>
 </footer>

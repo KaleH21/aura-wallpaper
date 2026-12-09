@@ -22,7 +22,11 @@ test('homepage is bilingual, has keyboard tabs and filters a gallery', async ({
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('link', { name: 'Emerald Tide' })).toBeFocused()
-  await page.getByRole('link', { name: 'Tiếng Việt' }).first().click()
+  const language = page
+    .getByRole('banner')
+    .getByRole('link', { name: 'Tiếng Việt' })
+  await expect(language).toHaveText('')
+  await language.click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Đánh thức desktop của bạn.',
@@ -34,7 +38,15 @@ test('works with keyboard, persistent theme, and no overflow on supported widths
   page,
 }) => {
   await page.goto('./')
-  await page.getByLabel('Theme').selectOption('light')
+  const theme = page.locator('[data-theme-picker] > summary')
+  await expect(theme).toHaveAccessibleName('Theme')
+  await expect(theme).toHaveText('')
+  await theme.focus()
+  await page.keyboard.press('Enter')
+  await page.getByRole('radio', { name: 'Light' }).check()
+  await page.keyboard.press('Escape')
+  await expect(theme).toBeFocused()
+  await expect(page.getByRole('radio', { name: 'Light' })).toBeHidden()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   for (const width of [360, 390, 768, 1366, 1440, 1920, 2560]) {
@@ -51,6 +63,11 @@ test('works with keyboard, persistent theme, and no overflow on supported widths
         .analyze()
     ).violations,
   ).toEqual([])
+  await theme.click()
+  await page.getByRole('radio', { name: 'Dark' }).check()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('radio', { name: 'System' }).check()
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme')
 })
 
 test('mobile homepage stays within the initial transfer budget', async ({

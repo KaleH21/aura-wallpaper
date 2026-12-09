@@ -126,6 +126,35 @@ video {
   transform: translateY(-2px);
   border-color: var(--accent);
 }
+.icon-action {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  list-style: none;
+  transition:
+    color 150ms,
+    background-color 150ms,
+    border-color 150ms,
+    transform 150ms var(--ease);
+}
+.icon-action::-webkit-details-marker {
+  display: none;
+}
+.icon-action:hover,
+details[open] > .icon-action {
+  color: var(--accent);
+  background: var(--raised);
+  border-color: var(--accent);
+}
+.icon-action:active {
+  transform: scale(0.95);
+}
 .button.primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -250,23 +279,13 @@ video {
 .prose code {
   font-size: 0.94em;
 }
-@supports (animation-timeline: view()) {
-  [data-reveal] {
-    animation: rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 27%;
-  }
-}
-@keyframes rise {
+@keyframes surface-in {
   from {
-    transform: translateY(0.9rem);
+    transform: translateY(0.3rem);
   }
   to {
     transform: translateY(0);
   }
-}
-@view-transition {
-  navigation: auto;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -277,9 +296,5 @@ video {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
   }
 }

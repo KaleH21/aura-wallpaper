@@ -30,8 +30,8 @@ const stepIcons = ['download', 'monitor', 'image', 'check', 'settings']
         {featuredRelease?.channel === 'stable' ? `v${featuredRelease.version}` : (vi ? `Bản thử nghiệm ${featuredRelease?.version ?? desktopVersion}` : `${featuredRelease?.version ?? desktopVersion} preview`)}</p>
     </div>
     <figure class:list={['hero-visual', { 'with-capture': capture }]}>
-      <Picture class="hero-art" src={backdrop.image} formats={['avif', 'webp']} widths={[480, 760, 1200]} sizes="(max-width: 860px) 90vw, 54vw" alt={backdrop.alt[locale]} loading="eager" fetchpriority="high" />
-      {capture && <Picture class="hero-capture" src={capture} formats={['avif', 'webp']} widths={[560, 860, 1260]} sizes="(max-width: 860px) 82vw, 49vw" alt={vi ? 'Thư viện AuraWallpaper trên Windows' : 'AuraWallpaper library running on Windows'} loading="eager" />}
+      <Picture class="hero-art" src={backdrop.image} formats={['avif']} fallbackFormat="webp" widths={[480, 760, 1200]} sizes="(max-width: 54rem) 92vw, (max-width: 83rem) 52vw, 42rem" alt={backdrop.alt[locale]} loading="eager" fetchpriority={capture ? 'auto' : 'high'} />
+      {capture && <Picture class="hero-capture" src={capture} formats={['avif']} fallbackFormat="webp" widths={[560, 860, 1260]} sizes="(max-width: 54rem) 86vw, (max-width: 83rem) 48vw, 40rem" alt={vi ? 'Thư viện AuraWallpaper trên Windows' : 'AuraWallpaper library running on Windows'} loading="eager" fetchpriority="high" />}
       <figcaption>
         <img src={asset('icon.png')} alt="" width="31" height="31" />
         <span><strong>{capture ? 'AuraWallpaper' : backdrop.name}</strong><small>{capture ? t.capability : (vi ? 'Hình nền mẫu của AuraWallpaper' : 'AuraWallpaper sample wallpaper')}</small></span>
@@ -44,11 +44,11 @@ const stepIcons = ['download', 'monitor', 'image', 'check', 'settings']
     <div class="section-title"><h2>{t.highlights}</h2><p>{t.highlightIntro}</p></div>
     <div class="bento">
       {features.slice(0, 6).map((feature, index) => (
-        <a class:list={['panel', 'feature', { wide: index < 2 }]} href={localPath(locale, `docs/${feature.slug}`)} data-reveal>
+        <a class:list={['panel', 'feature', { wide: index < 2 }]} href={localPath(locale, `docs/${feature.slug}`)}>
           <div class="feature-icon"><Icon name={feature.icon} /></div>
           <h3>{feature.title[locale]}</h3>
           <p>{feature.copy[locale]}</p>
-          {index === 0 && <Picture src={wallpapers[1].image} formats={['avif', 'webp']} widths={[400, 720]} sizes="(max-width: 650px) 90vw, 45vw" loading="lazy" alt="" />}
+          {index === 0 && <Picture src={wallpapers[1].image} formats={['avif']} fallbackFormat="webp" widths={[400, 720]} sizes="(max-width: 54rem) 92vw, (max-width: 83rem) 46vw, 38rem" loading="lazy" decoding="async" alt="" />}
         </a>
       ))}
     </div>
@@ -101,23 +101,6 @@ const stepIcons = ['download', 'monitor', 'image', 'check', 'settings']
     <div class="actions"><a class="button primary" href={localPath(locale, 'download')}><Icon name="download" size={19} />{t.download}</a><a class="button" href={localPath(locale, 'docs')}>{t.docs}</a></div>
   </div>
 </section>
-<script>
-  if (
-    'IntersectionObserver' in window &&
-    !CSS.supports('animation-timeline', 'view()') &&
-    !matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        entry.target.classList.add('entered')
-        observer.unobserve(entry.target)
-      }
-    }, { threshold: 0.2 })
-    document.querySelectorAll('[data-reveal]').forEach((item) => observer.observe(item))
-    window.addEventListener('pagehide', () => observer.disconnect(), { once: true })
-  }
-</script>
 <style>
 .hero { padding: clamp(2.5rem, 7vw, 6.5rem) 0 clamp(3.2rem, 7vw, 6rem); overflow: hidden; }
 .hero-inner { display: grid; grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr); align-items: center; gap: clamp(1.5rem,4vw,4.5rem); }
@@ -134,7 +117,6 @@ const stepIcons = ['download', 'monitor', 'image', 'check', 'settings']
 .bento { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .8rem; }
 .feature { position: relative; min-height: 12.55rem; isolation: isolate; overflow: hidden; transition: border-color var(--duration); }
 .feature:hover { border-color: var(--accent); }
-.feature.entered { animation: rise .4s var(--ease) both; }
 .feature h3 { margin-top: .85rem; }
 .feature-icon,.privacy-icon { display: grid; place-items: center; width: 2.45rem; height: 2.45rem; color: var(--accent); background: var(--secondary); border: 1px solid var(--border); border-radius: 8px; }
 .feature.wide { grid-column: span 2; min-height: 15rem; }

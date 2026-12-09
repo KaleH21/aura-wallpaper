@@ -7,3 +7,5 @@ The nine full-size WebP wallpaper sources total 296,404 bytes. Individual sizes 
 The root-path static build measured 9,348 bytes for the gzip-compressed homepage HTML (including inline scripts) and 7,124 bytes for linked gzip-compressed styles. The linked theme script was 190 bytes compressed. Browser transfer sizes and Lighthouse scores remain unverified. No field metrics have been collected. The measured Desktop preview scenarios are documented separately in the root PERFORMANCE report.
 
 With the versioned download page and Windows preview attached, the root-path build measured 9,390 bytes for gzip-compressed homepage HTML and 7,112 bytes for linked gzip-compressed styles. The 3,422,008-byte installer is fetched only through its download link.
+
+Switching the homepage and gallery pictures to AVIF with WebP fallback removed 38 generated PNG variants totaling 7,485,445 bytes from the observed build output. The rebuilt homepage measured 9,466 bytes of gzip-compressed HTML and 7,501 bytes of linked gzip-compressed styles. These are artifact sizes. CSS handles the short menu and tab transitions, and the homepage no longer adds per-card scroll reveals.

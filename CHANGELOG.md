@@ -8,6 +8,7 @@
 
 - Added the static AuraWallpaper website source, bilingual guides and build-time Windows release management.
 - Added platform and version folders for static installer downloads and attached the Windows x64 0.1.0 base preview to the website.
+- Updated website theme and language controls to icons, shortened navigation and menu transitions, and switched wallpaper fallbacks to WebP.
 
 - Balanced and Eco automatically prepare and reuse smaller wallpaper videos, with lower targets when MPV reports software decoding.
 - Bound MPV's packet buffering in lower profiles and release paused Balanced playback after sustained full-screen coverage.

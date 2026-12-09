@@ -1,0 +1,164 @@
+---
+import type { Locale } from '../../config/site'
+import Icon from '../ui/Icon.astro'
+
+const { locale } = Astro.props as { locale: Locale }
+const vi = locale === 'vi'
+const label = vi ? 'Giao diện' : 'Theme'
+const modes = [
+  { value: 'system', icon: 'monitor', name: vi ? 'Hệ thống' : 'System' },
+  { value: 'light', icon: 'sun', name: vi ? 'Sáng' : 'Light' },
+  { value: 'dark', icon: 'moon', name: vi ? 'Tối' : 'Dark' },
+]
+---
+
+<details class="theme-picker" name="header-popover" data-theme-picker>
+  <summary class="icon-action" aria-label={label} title={label}>
+    {
+      modes.map(({ value, icon }) => (
+        <span class={`theme-icon is-${value}`}>
+          <Icon name={icon} size={20} />
+        </span>
+      ))
+    }
+  </summary>
+  <fieldset class="theme-options">
+    <legend class="sr-only">{label}</legend>
+    {
+      modes.map(({ value, name, icon }) => (
+        <label class="theme-option">
+          <input type="radio" name="aura-theme" value={value} />
+          <Icon name={icon} size={17} />
+          <span>{name}</span>
+          <span class="theme-check">
+            <Icon name="check" size={16} />
+          </span>
+        </label>
+      ))
+    }
+  </fieldset>
+</details>
+
+<script>
+  const picker = document.querySelector<HTMLDetailsElement>(
+    '[data-theme-picker]',
+  )
+  const trigger = picker?.querySelector('summary')
+  const root = document.documentElement
+
+  if (picker && trigger) {
+    const choices =
+      picker.querySelectorAll<HTMLInputElement>('input[type=radio]')
+    for (const choice of choices) {
+      choice.checked = choice.value === (root.dataset.theme || 'system')
+    }
+    picker.dataset.ready = ''
+    picker.addEventListener('change', ({ target }) => {
+      if (!(target instanceof HTMLInputElement)) return
+      const mode = target.value
+      if (mode === 'light' || mode === 'dark') root.dataset.theme = mode
+      else delete root.dataset.theme
+      try {
+        localStorage.setItem('aura-theme', mode)
+      } catch {
+        // Keep the preference for the current page when storage is unavailable.
+      }
+    })
+    picker.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !picker.open) return
+      event.preventDefault()
+      picker.open = false
+      trigger.focus()
+    })
+    picker.addEventListener('focusout', (event) => {
+      if (
+        event.relatedTarget instanceof Node &&
+        !picker.contains(event.relatedTarget)
+      )
+        picker.open = false
+    })
+    let outsideClick: AbortController | undefined
+    picker.addEventListener('toggle', () => {
+      outsideClick?.abort()
+      if (!picker.open) return
+      outsideClick = new AbortController()
+      document.addEventListener(
+        'pointerdown',
+        (event) => {
+          if (event.target instanceof Node && !picker.contains(event.target))
+            picker.open = false
+        },
+        { signal: outsideClick.signal },
+      )
+    })
+  }
+</script>
+
+<style>
+  .theme-picker {
+    position: relative;
+  }
+  .theme-picker:not([data-ready]) {
+    visibility: hidden;
+  }
+  .theme-icon {
+    display: none;
+  }
+  :global(html:not([data-theme])) .is-system,
+  :global(html[data-theme='light']) .is-light,
+  :global(html[data-theme='dark']) .is-dark {
+    display: grid;
+  }
+  .theme-options {
+    position: absolute;
+    inset: calc(100% + 0.5rem) 0 auto auto;
+    width: max-content;
+    min-width: 10rem;
+    padding: 0.3rem;
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  [open] .theme-options {
+    animation: surface-in 150ms var(--ease) both;
+  }
+  .theme-option {
+    display: grid;
+    position: relative;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.55rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.55rem;
+    border-radius: 8px;
+    color: var(--foreground);
+    font-size: 0.94rem;
+    cursor: pointer;
+  }
+  .theme-option input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .theme-option:hover,
+  .theme-option:has(:checked) {
+    background: var(--surface);
+  }
+  .theme-option:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .theme-check {
+    display: grid;
+    color: var(--accent);
+    visibility: hidden;
+  }
+  .theme-option:has(:checked) .theme-check {
+    visibility: visible;
+  }
+</style>
