@@ -35,35 +35,35 @@ export default function WallpaperDetails({ item, close }: { item: Wallpaper; clo
         <Button size="icon" variant="ghost" aria-label={t('close')} title={t('close')} onClick={() => dialog.current?.close()}><X /></Button>
       </div>
       <div className="dialog-body">
-      <img className="dialog-image" src={imageUrl(item)} alt={item.name} decoding="async" />
-      {item.description && <p>{item.description}</p>}
-      <dl className="details-meta">
-        <div><dt>{t('resolution')}</dt><dd>{item.width} × {item.height}</dd></div>
-        <div><dt>{t('size')}</dt><dd>{(item.fileSize / 1048576).toFixed(2)} MiB</dd></div>
-        {item.fps && <div><dt>FPS</dt><dd>{item.fps.toFixed(2)}</dd></div>}
-        {item.duration && <div><dt>{t('duration')}</dt><dd>{t('seconds', { count: Math.round(item.duration) })}</dd></div>}
-        {item.license && <div><dt>{t('license')}</dt><dd>{item.license}</dd></div>}
-        {item.author && <div><dt>{t('author')}</dt><dd>{item.author}</dd></div>}
-        {item.tags && <div><dt>{t('tags')}</dt><dd>{item.tags}</dd></div>}
-      </dl>
+        <img className="dialog-image" src={imageUrl(item)} alt={item.name} decoding="async" />
+        {item.description && <p>{item.description}</p>}
+        <dl className="details-meta">
+          <div><dt>{t('resolution')}</dt><dd>{item.width} × {item.height}</dd></div>
+          <div><dt>{t('size')}</dt><dd>{(item.fileSize / 1048576).toFixed(2)} MiB</dd></div>
+          {item.fps && <div><dt>FPS</dt><dd>{item.fps.toFixed(2)}</dd></div>}
+          {item.duration && <div><dt>{t('duration')}</dt><dd>{t('seconds', { count: Math.round(item.duration) })}</dd></div>}
+          {item.license && <div><dt>{t('license')}</dt><dd>{item.license}</dd></div>}
+          {item.author && <div><dt>{t('author')}</dt><dd>{item.author}</dd></div>}
+          {item.tags && <div><dt>{t('tags')}</dt><dd>{item.tags}</dd></div>}
+        </dl>
       </div>
       <footer className="dialog-footer">
-      <div className="field-grid">
-        <label>{t('monitor')} <select value={monitor} onChange={event => setMonitor(event.target.value)}>
-          <option value="">{t('allDisplays')}</option>
-          {displays.map((display, index) => <option key={display.id} value={display.id}>{index + 1} · {display.width} × {display.height}</option>)}
-        </select></label>
-        <label>{t('scaling')} <select value={scaling} onChange={event => setScaling(event.target.value)}>
-          {(item.kind === 'static' ? ['fill', 'fit', 'stretch', 'center', 'span'] : ['fill', 'fit', 'stretch', 'center']).map(mode => <option key={mode} value={mode}>{t(mode)}</option>)}
-        </select></label>
-      </div>
-      {failure && <p className="notice error" role="alert">{failure}</p>}
-      {notice && <p className="dialog-success" role="status"><Check />{notice}</p>}
-      <div className="button-row">
-        <Button disabled={Boolean(busy)} aria-busy={busy === 'apply'} onClick={() => void perform('apply', () => desktop.apply(item.id, monitor, scaling), t('success'))}><DisplayIcon />{t('apply')}</Button>
-        {item.kind === 'live' && <Button disabled={Boolean(busy)} aria-busy={busy === 'optimize'} variant="outline"
-          onClick={() => void perform('optimize', () => desktop.optimize(item.id), t('optimized'))}><Sparkles />{t('optimize')}</Button>}
-      </div>
+        <div className="field-grid">
+            <label>{t('monitor')} <select value={monitor} onChange={event => setMonitor(event.target.value)}>
+              <option value="">{t('allDisplays')}</option>
+              {displays.map((display, index) => <option key={display.id} value={display.id}>{index + 1} · {display.width} × {display.height}</option>)}
+            </select></label>
+            <label>{t('scaling')} <select value={scaling} onChange={event => setScaling(event.target.value)}>
+              {(item.kind === 'static' ? ['fill', 'fit', 'stretch', 'center', 'span'] : ['fill', 'fit', 'stretch', 'center']).map(mode => <option key={mode} value={mode}>{t(mode)}</option>)}
+            </select></label>
+        </div>
+        {failure && <p className="notice error" role="alert">{failure}</p>}
+        {notice && <p className="dialog-success" role="status"><Check />{notice}</p>}
+        <div className="button-row">
+          <Button disabled={Boolean(busy)} aria-busy={busy === 'apply'} onClick={() => void perform('apply', () => desktop.apply(item.id, monitor, scaling), t('success'))}><DisplayIcon />{t('apply')}</Button>
+          {item.kind === 'live' && <Button disabled={Boolean(busy)} aria-busy={busy === 'optimize'} variant="outline"
+            onClick={() => void perform('optimize', () => desktop.optimize(item.id), t('optimized'))}><Sparkles />{t('optimize')}</Button>}
+        </div>
       </footer>
     </div>
   </dialog>

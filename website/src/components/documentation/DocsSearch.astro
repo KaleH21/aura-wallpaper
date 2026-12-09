@@ -5,36 +5,65 @@ const { locale } = Astro.props as { locale: Locale }
 const vi = locale === 'vi'
 const guideList = await guides(locale)
 ---
+
 <docs-search
   data-index={asset('pagefind/pagefind.js')}
   data-base={asset('')}
   data-empty={vi ? 'Không tìm thấy hướng dẫn phù hợp.' : 'No matching guides.'}
-  data-fallback={vi ? 'Đang hiển thị kết quả theo tiêu đề và mô tả.' : 'Showing title and description matches.'}
-  data-loading={vi ? 'Đang tìm…' : 'Searching…'}>
+  data-fallback={vi
+    ? 'Đang hiển thị kết quả theo tiêu đề và mô tả.'
+    : 'Showing title and description matches.'}
+  data-loading={vi ? 'Đang tìm…' : 'Searching…'}
+>
   <form hidden>
-    <label class="field"><span>{vi ? 'Tìm trong tài liệu' : 'Search documentation'}</span>
-      <span class="actions"><input name="q" type="search" required /><button type="submit" class="button">{vi ? 'Tìm' : 'Search'}</button></span>
+    <label class="field"
+      ><span>{vi ? 'Tìm trong tài liệu' : 'Search documentation'}</span>
+      <span class="actions"
+        ><input name="q" type="search" required /><button
+          type="submit"
+          class="button">{vi ? 'Tìm' : 'Search'}</button
+        ></span
+      >
     </label>
   </form>
   <p role="status" hidden></p>
   <ul class="results" hidden></ul>
-  <template>
-    {guideList.map((entry) => <a href={localPath(locale, `docs/${entry.data.slug}`)} data-description={entry.data.description}>{entry.data.title}</a>)}
-  </template>
+  <div data-search-catalog hidden>
+    {
+      guideList.map((entry) => (
+        <a
+          href={localPath(locale, `docs/${entry.data.slug}`)}
+          data-description={entry.data.description}
+        >
+          {entry.data.title}
+        </a>
+      ))
+    }
+  </div>
 </docs-search>
 <script>
-  interface PagefindEntry { url: string; meta: { title?: string } }
+  interface PagefindEntry {
+    url: string
+    meta: { title?: string }
+  }
   interface PagefindModule {
     options(settings: { baseUrl: string }): Promise<void>
-    search(query: string): Promise<{ results: { data(): Promise<PagefindEntry> }[] } | null>
+    search(
+      query: string,
+    ): Promise<{ results: { data(): Promise<PagefindEntry> }[] } | null>
   }
-  const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replaceAll('đ', 'd')
+  const fold = (text: string) =>
+    text
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase()
+      .replaceAll('đ', 'd')
   class DocsSearch extends HTMLElement {
     connectedCallback() {
       const form = this.querySelector('form')
       const status = this.querySelector<HTMLElement>('[role=status]')
       const list = this.querySelector('ul')
-      const catalog = this.querySelector('template')
+      const catalog = this.querySelector('[data-search-catalog]')
       const index = this.dataset.index
       const baseUrl = this.dataset.base
       if (!form || !status || !list || !catalog || !index || !baseUrl) return
@@ -42,8 +71,12 @@ const guideList = await guides(locale)
       let request = 0
       let pagefind: Promise<PagefindModule> | undefined
       const localMatches = (query: string) =>
-        [...catalog.content.querySelectorAll('a')].filter((a) =>
-          fold(query).split(/\s+/).every((word) => fold(`${a.textContent} ${a.dataset.description}`).includes(word)),
+        [...catalog.querySelectorAll('a')].filter((a) =>
+          fold(query)
+            .split(/\s+/)
+            .every((word) =>
+              fold(`${a.textContent} ${a.dataset.description}`).includes(word),
+            ),
         )
       form.addEventListener('submit', async (event) => {
         event.preventDefault()
@@ -58,16 +91,28 @@ const guideList = await guides(locale)
         let fallback = false
         try {
           pagefind ??= (async () => {
-            const module = await import(/* @vite-ignore */ index) as PagefindModule
+            const module = (await import(
+              /* @vite-ignore */ index
+            )) as PagefindModule
             await module.options({ baseUrl })
             return module
           })()
           const result = await (await pagefind).search(query)
-          const entries = await Promise.all((result?.results ?? []).slice(0, 10).map((entry) => entry.data()))
-          const catalogLinks = [...catalog.content.querySelectorAll('a')]
+          const entries = await Promise.all(
+            (result?.results ?? []).slice(0, 10).map((entry) => entry.data()),
+          )
+          const catalogLinks = [...catalog.querySelectorAll('a')]
           matches = entries.flatMap(({ url }) => {
-            const path = new URL(url, location.origin).pathname.replace(/\/index\.html$/, '/').replace(/\/$/, '')
-            const matching = catalogLinks.find((link) => new URL(link.href, location.origin).pathname.replace(/\/$/, '') === path)
+            const path = new URL(url, location.origin).pathname
+              .replace(/\/index\.html$/, '/')
+              .replace(/\/$/, '')
+            const matching = catalogLinks.find(
+              (link) =>
+                new URL(link.href, location.origin).pathname.replace(
+                  /\/$/,
+                  '',
+                ) === path,
+            )
             return matching ? [matching] : []
           })
         } catch {
@@ -89,16 +134,36 @@ const guideList = await guides(locale)
         })
         list.replaceChildren(...items)
         list.hidden = !items.length
-        status.textContent = items.length ? (fallback ? this.dataset.fallback || '' : '') : this.dataset.empty || ''
+        status.textContent = items.length
+          ? fallback
+            ? this.dataset.fallback || ''
+            : ''
+          : this.dataset.empty || ''
       })
     }
   }
   customElements.define('docs-search', DocsSearch)
 </script>
 <style>
-  docs-search { display:block; }
-  input { flex:1 1 10rem; min-width: 0; }
-  .results { padding: .6rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
-  .results a { display: block; padding: .35rem 0; color: var(--accent); }
-  [role=status] { margin-top:.35rem; }
+  docs-search {
+    display: block;
+  }
+  input {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+  .results {
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--raised);
+  }
+  .results a {
+    display: block;
+    padding: 0.35rem 0;
+    color: var(--accent);
+  }
+  [role='status'] {
+    margin-top: 0.35rem;
+  }
 </style>

@@ -11,4 +11,12 @@ Use Node 24 and pnpm 11.22.0. Treat `website/` as the project root. Build using 
 
 Use directory index routing and the generated 404.html. A repo subpath build includes the subpath in local URLs, site metadata and Pagefind asset lookup. On a subpath host, the origin-level robots.txt is addressed separately from the site's own file. Submit the configured sitemap URL through your verified search console if the root robots.txt belongs to another project.
 
+## Vercel setup
+
+Import the repository from GitHub and set **Root Directory** to `website` and **Framework Preset** to Astro. The checked-in `vercel.json` sets the build command to `pnpm build` and the output directory to `dist`.
+
+Enable Corepack with `ENABLE_EXPERIMENTAL_COREPACK=1` in both Preview and Production so Vercel reads the repo’s pnpm version from `package.json`. Keep Install Command on automatic detection. The website pins Node.js 24.x.
+
+Deploy first with `SITE_BASE=/` and the default noindex state. When the stable production domain is ready, supply its HTTPS origin as `SITE_URL` and set `SITE_INDEXABLE=true` in the Production environment, then redeploy. Preview deployments keep the default noindex state. [Vercel build configuration](https://vercel.com/docs/builds/configure-a-build)
+
 Use a reviewed, public HTTPS direct installer URL for externally hosted binaries. For local hosting, include each registered binary in build inputs and check upload limits before deployment. The current manifest contains no public installers.

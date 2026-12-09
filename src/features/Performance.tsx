@@ -56,35 +56,35 @@ export default function Performance() {
       <span className="status-chip"><PowerIcon />{t(data.battery ? 'battery' : 'ac')}</span></header>
     {failure && <p className="notice error" role="alert">{failure}</p>}
     <section className="panel performance-controls" aria-label={t('profile')}>
-    <div className="field-grid">
-    <label>{t('profile')} <select value={data.profile} disabled={pending} onChange={event => {
-      const profile = event.target.value
-      void update(() => desktop.profile(profile))
-    }}>
-      {['eco', 'balanced', 'quality', 'custom'].map(item => <option key={item} value={item}>{t(item)}</option>)}
-    </select></label>
-    {data.profile === 'custom' && <>
-      <label>{t('resolution')} <select value={data.target.width} disabled={pending} onChange={event => {
-        const width = Number(event.target.value)
-        void update(() => desktop.customTarget({ ...data.target, width }))
-      }}>
-        {[1280, 1920, 2560, 3840].map(width => <option key={width} value={width}>{width} × {width * 9 / 16}</option>)}
-      </select></label>
-      <label>FPS <select value={data.target.fps} disabled={pending} onChange={event => {
-        const fps = Number(event.target.value)
-        void update(() => desktop.customTarget({ ...data.target, fps }))
-      }}>
-        {[15, 24, 30, 60].map(fps => <option key={fps}>{fps}</option>)}
-      </select></label>
-    </>}
-    </div>
-    <div className="button-row panel-actions">
-      {controls.map(([action, Icon]) => <Button key={action} variant={action === 'stop' ? 'danger' : 'outline'} disabled={pending}
-        aria-pressed={action === 'game' ? data.game : undefined}
-        onClick={() => void update(() => desktop.playback(action))}><Icon />{t(action)}</Button>)}
-    </div>
-    <p className="muted">{data.sessions.length ? data.sessions.map(item => t(item.status)).join(' · ') : t('noPlayback')}</p>
-    {pending && <p role="status">{t('loading')}</p>}
+      <div className="field-grid">
+        <label>{t('profile')} <select value={data.profile} disabled={pending} onChange={event => {
+          const profile = event.target.value
+          void update(() => desktop.profile(profile))
+        }}>
+          {['eco', 'balanced', 'quality', 'custom'].map(item => <option key={item} value={item}>{t(item)}</option>)}
+        </select></label>
+        {data.profile === 'custom' && <>
+          <label>{t('resolution')} <select value={data.target.width} disabled={pending} onChange={event => {
+            const width = Number(event.target.value)
+            void update(() => desktop.customTarget({ ...data.target, width }))
+          }}>
+            {[1280, 1920, 2560, 3840].map(width => <option key={width} value={width}>{width} × {width * 9 / 16}</option>)}
+          </select></label>
+          <label>FPS <select value={data.target.fps} disabled={pending} onChange={event => {
+            const fps = Number(event.target.value)
+            void update(() => desktop.customTarget({ ...data.target, fps }))
+          }}>
+            {[15, 24, 30, 60].map(fps => <option key={fps}>{fps}</option>)}
+          </select></label>
+        </>}
+      </div>
+      <div className="button-row panel-actions">
+        {controls.map(([action, Icon]) => <Button key={action} variant={action === 'stop' ? 'danger' : 'outline'} disabled={pending}
+          aria-pressed={action === 'game' ? data.game : undefined}
+          onClick={() => void update(() => desktop.playback(action))}><Icon />{t(action)}</Button>)}
+      </div>
+      <p className="muted">{data.sessions.length ? data.sessions.map(item => t(item.status)).join(' · ') : t('noPlayback')}</p>
+      {pending && <p role="status">{t('loading')}</p>}
     </section>
     <dl className="metrics">{[
       [t('coreRam'), mib(data.coreRam)], [t('playerRam'), mib(data.playerRam)], [t('active'), active],

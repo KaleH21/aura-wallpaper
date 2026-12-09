@@ -46,52 +46,52 @@ export default function Playlists() {
     <h1>{t('playlists')}</h1>
     {failure && <p className="notice error" role="alert">{failure}</p>}
     <div className="playlist-layout">
-    <aside className="panel playlist-nav" aria-label={t('playlists')}>
-      <Button variant="outline" disabled={busy} onClick={() => { setDraft(initial); setCandidate('') }}><Plus />{t('newPlaylist')}</Button>
-      {playlists.map(item => <Button key={item.id} variant="ghost" disabled={busy} aria-pressed={draft.id === item.id}
-        onClick={() => { setDraft(item); setCandidate('') }}><ListMusic /><span>{item.name}</span></Button>)}
-    </aside>
-    <fieldset className="panel playlist-editor" disabled={busy}>
-    <h2>{draft.id ? t('editPlaylist') : t('newPlaylist')}</h2>
-    <div className="field-grid">
-    <label>{t('name')} <input className="field-input" maxLength={160} value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
-    <label>{t('interval')} <select value={draft.intervalSeconds} onChange={event => setDraft({ ...draft, intervalSeconds: Number(event.target.value) })}>
-      {[300, 900, 1800, 3600, 86400].map(seconds => <option key={seconds} value={seconds}>{t('minutes', { count: seconds / 60 })}</option>)}
-    </select></label>
-    </div>
-    <div className="button-row">
-      {(['enabled', 'shuffle', 'repeat'] as const).map(option => <label key={option}>
-        <input type="checkbox" checked={draft[option]} onChange={event => setDraft({ ...draft, [option]: event.target.checked })} />{t(option)}
-      </label>)}
-    </div>
-    <div className="button-row">
-      <select aria-label={t('selectWallpaper')} value={candidate} onChange={event => setCandidate(event.target.value)}>
-        <option value="">{t('selectWallpaper')}</option>
-        {wallpapers.filter(item => !draft.items.includes(item.id)).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-      </select>
-      <Button variant="outline" disabled={!candidate} onClick={() => { setDraft({ ...draft, items: [...draft.items, Number(candidate)] }); setCandidate('') }}>{t('add')}</Button>
-      <Button variant="ghost" disabled={page === 0} onClick={() => { setPage(page - 1); setCandidate('') }}>{t('previous')}</Button>
-      <Button variant="ghost" disabled={wallpapers.length < 48} onClick={() => { setPage(page + 1); setCandidate('') }}>{t('next')}</Button>
-    </div>
-    {draft.items.length === 0 ? <div className="empty"><ListMusic /><p>{t('playlistEmpty')}</p></div> : <ol className="playlist-items">
-      {draft.items.map((id, index) => <li key={id}>
-        <span>{wallpapers.find(item => item.id === id)?.name ?? `#${id}`}</span>
-        <Button size="icon" variant="ghost" disabled={index === 0} aria-label={t('moveUp')} onClick={() => move(index, -1)}><ArrowUp /></Button>
-        <Button size="icon" variant="ghost" disabled={index === draft.items.length - 1} aria-label={t('moveDown')} onClick={() => move(index, 1)}><ArrowDown /></Button>
-        <Button size="icon" variant="ghost" aria-label={t('remove')} onClick={() => setDraft({ ...draft, items: draft.items.filter(item => item !== id) })}><Trash2 /></Button>
-      </li>)}
-    </ol>}
-    <div className="button-row panel-actions">
-      <Button disabled={busy || !draft.name.trim()} onClick={() => void run(async () => {
-        const id = await desktop.savePlaylist(draft)
-        setDraft({ ...draft, id })
-      })}>{t('save')}</Button>
-      <Button variant="outline" disabled={busy || !draft.id} onClick={() => void run(() => desktop.applyPlaylist(draft.id))}>{t('apply')}</Button>
-      <Button variant="danger" disabled={busy || !draft.id} onClick={() => {
-        if (window.confirm(t('deletePlaylist'))) void run(async () => { await desktop.removePlaylist(draft.id); setDraft(initial) })
-      }}>{t('remove')}</Button>
-    </div>
-    </fieldset>
+      <aside className="panel playlist-nav" aria-label={t('playlists')}>
+        <Button variant="outline" disabled={busy} onClick={() => { setDraft(initial); setCandidate('') }}><Plus />{t('newPlaylist')}</Button>
+        {playlists.map(item => <Button key={item.id} variant="ghost" disabled={busy} aria-pressed={draft.id === item.id}
+          onClick={() => { setDraft(item); setCandidate('') }}><ListMusic /><span>{item.name}</span></Button>)}
+      </aside>
+      <fieldset className="panel playlist-editor" disabled={busy}>
+        <h2>{draft.id ? t('editPlaylist') : t('newPlaylist')}</h2>
+        <div className="field-grid">
+          <label>{t('name')} <input className="field-input" maxLength={160} value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
+          <label>{t('interval')} <select value={draft.intervalSeconds} onChange={event => setDraft({ ...draft, intervalSeconds: Number(event.target.value) })}>
+            {[300, 900, 1800, 3600, 86400].map(seconds => <option key={seconds} value={seconds}>{t('minutes', { count: seconds / 60 })}</option>)}
+          </select></label>
+        </div>
+        <div className="button-row">
+          {(['enabled', 'shuffle', 'repeat'] as const).map(option => <label key={option}>
+            <input type="checkbox" checked={draft[option]} onChange={event => setDraft({ ...draft, [option]: event.target.checked })} />{t(option)}
+          </label>)}
+        </div>
+        <div className="button-row">
+          <select aria-label={t('selectWallpaper')} value={candidate} onChange={event => setCandidate(event.target.value)}>
+            <option value="">{t('selectWallpaper')}</option>
+            {wallpapers.filter(item => !draft.items.includes(item.id)).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+          <Button variant="outline" disabled={!candidate} onClick={() => { setDraft({ ...draft, items: [...draft.items, Number(candidate)] }); setCandidate('') }}>{t('add')}</Button>
+          <Button variant="ghost" disabled={page === 0} onClick={() => { setPage(page - 1); setCandidate('') }}>{t('previous')}</Button>
+          <Button variant="ghost" disabled={wallpapers.length < 48} onClick={() => { setPage(page + 1); setCandidate('') }}>{t('next')}</Button>
+        </div>
+        {draft.items.length === 0 ? <div className="empty"><ListMusic /><p>{t('playlistEmpty')}</p></div> : <ol className="playlist-items">
+          {draft.items.map((id, index) => <li key={id}>
+            <span>{wallpapers.find(item => item.id === id)?.name ?? `#${id}`}</span>
+            <Button size="icon" variant="ghost" disabled={index === 0} aria-label={t('moveUp')} onClick={() => move(index, -1)}><ArrowUp /></Button>
+            <Button size="icon" variant="ghost" disabled={index === draft.items.length - 1} aria-label={t('moveDown')} onClick={() => move(index, 1)}><ArrowDown /></Button>
+            <Button size="icon" variant="ghost" aria-label={t('remove')} onClick={() => setDraft({ ...draft, items: draft.items.filter(item => item !== id) })}><Trash2 /></Button>
+          </li>)}
+        </ol>}
+        <div className="button-row panel-actions">
+          <Button disabled={busy || !draft.name.trim()} onClick={() => void run(async () => {
+            const id = await desktop.savePlaylist(draft)
+            setDraft({ ...draft, id })
+          })}>{t('save')}</Button>
+          <Button variant="outline" disabled={busy || !draft.id} onClick={() => void run(() => desktop.applyPlaylist(draft.id))}>{t('apply')}</Button>
+          <Button variant="danger" disabled={busy || !draft.id} onClick={() => {
+            if (window.confirm(t('deletePlaylist'))) void run(async () => { await desktop.removePlaylist(draft.id); setDraft(initial) })
+          }}>{t('remove')}</Button>
+        </div>
+      </fieldset>
     </div>
     {busy && <p role="status">{t('loading')}</p>}
     <DayNight wallpapers={wallpapers} />

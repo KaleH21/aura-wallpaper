@@ -259,11 +259,9 @@ video {
 }
 @keyframes rise {
   from {
-    opacity: 0.72;
     transform: translateY(0.9rem);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }

@@ -184,29 +184,29 @@ export function App() {
             {loading && <p className={items.length ? 'refresh-label' : 'sr-only'} role="status">{t('loading')}</p>}
             {listFailure && <div className="notice error button-row"><p role="alert">{listFailure}</p>
               <Button variant="outline" onClick={refreshLibrary}>{t('retry')}</Button></div>}
-            <div aria-busy={loading}>
-            {loading && !items.length ? <div className={layout === 'grid' ? 'wallpaper-grid' : 'wallpaper-list'} aria-hidden="true">
-              {[0, 1, 2, 3].map(key => <div className="wallpaper-card skeleton" key={key}><div className="preview" /><div className="card-content"><span /></div></div>)}
-            </div> : !items.length ? !listFailure && <div className="empty"><Images /><h3>{t('empty')}</h3><p>{t('emptyHelp')}</p>
-              {query || category ? <Button variant="outline" onClick={() => { resetOffset(); setQuery(''); setCategory('') }}>{t('clearFilters')}</Button>
-                : <Button variant="outline" disabled={Boolean(busy)} onClick={importWallpapers}>{t('import')}</Button>}
-            </div> : <div className={layout === 'grid' ? 'wallpaper-grid' : 'wallpaper-list'}>
-                {visible.map(item => <article className="wallpaper-card" key={item.id}>
-                  <button type="button" className="preview" onClick={() => setSelected(item)} aria-label={`${t('details')} · ${item.name}`}>
-                    <img alt="" src={imageUrl(item)} loading="lazy" decoding="async" /><span>{item.kind === 'live' ? <Film /> : <Image />}{t(item.kind)}</span>
-                  </button>
-                  <div className="card-content">
-                    <div><h3>{item.name}</h3><p>{item.width} × {item.height}{item.category ? ` · ${t(item.category === 'dark' ? 'dark-category' : item.category)}` : ''}</p></div>
-                    <Button size="icon" variant="ghost" aria-label={`${t('favorite')} · ${item.name}`} aria-pressed={item.favorite}
-                      title={t('favorite')} disabled={Boolean(busy)} aria-busy={busy === `favorite-${item.id}`}
-                      onClick={() => void run(`favorite-${item.id}`, async () => {
-                        await desktop.favorite(item.id, !item.favorite); refreshLibrary()
-                      })}><Heart fill={item.favorite ? 'currentColor' : 'none'} /></Button>
-                    <Button size="icon" variant="ghost" aria-label={`${t('apply')} · ${item.name}`} title={t('apply')}
-                      disabled={Boolean(busy)} aria-busy={busy === `apply-${item.id}`} onClick={() => applyWallpaper(item)}><Monitor /></Button>
-                  </div>
-                </article>)}
-              </div>}
+            <div className="wallpaper-results" aria-busy={loading}>
+              {loading && !items.length ? <div className={layout === 'grid' ? 'wallpaper-grid' : 'wallpaper-list'} aria-hidden="true">
+                {[0, 1, 2, 3].map(key => <div className="wallpaper-card skeleton" key={key}><div className="preview" /><div className="card-content"><span /></div></div>)}
+              </div> : !items.length ? !listFailure && <div className="empty"><Images /><h3>{t('empty')}</h3><p>{t('emptyHelp')}</p>
+                {query || category ? <Button variant="outline" onClick={() => { resetOffset(); setQuery(''); setCategory('') }}>{t('clearFilters')}</Button>
+                  : <Button variant="outline" disabled={Boolean(busy)} onClick={importWallpapers}>{t('import')}</Button>}
+              </div> : <div className={layout === 'grid' ? 'wallpaper-grid' : 'wallpaper-list'}>
+                  {visible.map(item => <article className="wallpaper-card" key={item.id}>
+                    <button type="button" className="preview" onClick={() => setSelected(item)} aria-label={`${t('details')} · ${item.name}`}>
+                      <img alt="" src={imageUrl(item)} loading="lazy" decoding="async" /><span>{item.kind === 'live' ? <Film /> : <Image />}{t(item.kind)}</span>
+                    </button>
+                    <div className="card-content">
+                      <div><h3>{item.name}</h3><p>{item.width} × {item.height}{item.category ? ` · ${t(item.category === 'dark' ? 'dark-category' : item.category)}` : ''}</p></div>
+                      <Button size="icon" variant="ghost" aria-label={`${t('favorite')} · ${item.name}`} aria-pressed={item.favorite}
+                        title={t('favorite')} disabled={Boolean(busy)} aria-busy={busy === `favorite-${item.id}`}
+                        onClick={() => void run(`favorite-${item.id}`, async () => {
+                          await desktop.favorite(item.id, !item.favorite); refreshLibrary()
+                        })}><Heart fill={item.favorite ? 'currentColor' : 'none'} /></Button>
+                      <Button size="icon" variant="ghost" aria-label={`${t('apply')} · ${item.name}`} title={t('apply')}
+                        disabled={Boolean(busy)} aria-busy={busy === `apply-${item.id}`} onClick={() => applyWallpaper(item)}><Monitor /></Button>
+                    </div>
+                  </article>)}
+                </div>}
             </div>
             {(offset > 0 || items.length === PAGE_SIZE) && <div className="button-row pagination">
               <Button size="icon" variant="outline" aria-label={t('previous')} disabled={loading || offset === 0}
