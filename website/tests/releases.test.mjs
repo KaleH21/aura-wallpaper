@@ -81,13 +81,20 @@ test('discovers version folders, hashes dropped packages and retains older relea
       ['linux', '2.0.0', 'x64', 'AuraWallpaper.AppImage'],
       ['linux', '1.0.0', 'x64', 'AuraWallpaper.AppImage'],
       ['macos', '2.0.0', 'universal', 'AuraWallpaper.dmg'],
+      ['windows', '1.0.0', 'x64', 'AuraWallpaper_1.0.0_x64.zip'],
     ]) {
       const path = join(downloads, platform, version, architecture)
       await mkdir(path, { recursive: true })
       await writeFile(join(path, name), Buffer.from('test fixture'))
     }
     const releases = await loadReleases(manifest, downloads)
-    assert.equal(releases.length, 3)
+    assert.equal(releases.length, 4)
+    const windows = releases.find((item) => item.platform === 'windows')
+    assert.equal(windows.installerType, 'zip')
+    assert.equal(
+      windows.downloadUrl,
+      '/downloads/windows/1.0.0/x64/AuraWallpaper_1.0.0_x64.zip',
+    )
     const mac = releases.find((item) => item.platform === 'macos')
     assert.equal(
       mac.downloadUrl,

@@ -20,6 +20,9 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: rustup toolchain install stable --profile minimal
       - run: pnpm install --frozen-lockfile
+      - name: Stage verified media tools
+        shell: pwsh
+        run: ./scripts/media-tools.ps1
       - name: Configure signed updates
         shell: pwsh
         env:
@@ -50,7 +53,16 @@ jobs:
           releaseName: AuraWallpaper __VERSION__
           releaseDraft: true
           uploadUpdaterJson: true
-          args: --target x86_64-pc-windows-msvc --bundles nsis --config "${{ runner.temp }}/aura-updater.json"
+          args: --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.media.conf.json --config "${{ runner.temp }}/aura-updater.json"
+      - name: Attach the Windows download ZIP to the draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AURA_VERSION: ${{ steps.signed.outputs.appVersion }}
+        run: |
+          $archive = ./scripts/package-windows.ps1 -OutputDirectory "$env:RUNNER_TEMP/aura-download"
+          gh release upload "v$env:AURA_VERSION" "$archive" --clobber
+          if ($LASTEXITCODE) { throw 'Could not upload the Windows ZIP.' }
       - name: Use public download URLs in the updater manifest
         shell: pwsh
         env:

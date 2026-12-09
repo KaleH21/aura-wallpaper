@@ -14,11 +14,11 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: rustup toolchain install stable --profile minimal
       - run: pnpm install --frozen-lockfile
-      - name: Build unsigned NSIS package
+      - name: Build unsigned Windows ZIP with media tools
         shell: pwsh
-        run: ./scripts/build.ps1
+        run: ./scripts/build.ps1 -DownloadDirectory "$env:RUNNER_TEMP/aura-download"
       - uses: actions/upload-artifact@v4
         with:
-          name: aurawallpaper-unsigned-nsis
-          path: src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          name: aurawallpaper-windows-x64
+          path: ${{ runner.temp }}/aura-download/*.zip
           if-no-files-found: error

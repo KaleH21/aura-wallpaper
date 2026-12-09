@@ -1,0 +1,8 @@
+{
+  "channel": "stable",
+  "signed": false,
+  "releaseNotes": {
+    "en": "The Windows installer includes MPV, FFmpeg, and FFprobe for live wallpapers.",
+    "vi": "Bộ cài Windows tích hợp MPV, FFmpeg và FFprobe để dùng hình nền động."
+  }
+}

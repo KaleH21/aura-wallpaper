@@ -6,21 +6,15 @@ slug: live-wallpaper
 updated: '2026-12-09'
 order: 5
 group: wallpaper
-version: '0.1.0'
+version: '1.0.0'
 status: experimental
 ---
 
 ## Nhập và áp dụng
 
-Bốn hình nền được tạo ở lần mở đầu tiên là ảnh tĩnh. Để phát video, AuraWallpaper cần MPV, FFmpeg và FFprobe trong thư mục `tools` nằm cạnh `aurawallpaper.exe`.
+Bộ cài Windows 1.0.0 tích hợp MPV, FFmpeg và FFprobe. Nhập video được hỗ trợ như MP4, mở Chi tiết rồi áp dụng cho màn hình bạn chọn.
 
-Nếu bộ cài có `install-media.ps1`, hãy thoát AuraWallpaper từ khay hệ thống, mở PowerShell trong thư mục chứa `aurawallpaper.exe` rồi chạy lệnh dưới đây. Script tải các công cụ từ nguồn phát hành và kiểm tra mã SHA-256. Khi hoàn tất, mở lại AuraWallpaper.
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install-media.ps1
-```
-
-Với bộ cài cơ bản cũ hơn, đặt `mpv.exe` và các DLL trong gói [MPV 0.41.0 cho Windows x64](https://github.com/mpv-player/mpv/releases/tag/v0.41.0) cùng với `ffmpeg.exe` và `ffprobe.exe` từ gói [FFmpeg 8.0.1 Essentials ZIP](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1) vào thư mục `tools`. Sau đó nhập video được hỗ trợ như MP4, mở Chi tiết và áp dụng cho màn hình bạn chọn.
+Nếu đang dùng bộ cài cơ bản 0.1.x, hãy nâng cấp lên bản Windows có tích hợp các công cụ xử lý video.
 
 ## Ảnh tĩnh dự phòng
 

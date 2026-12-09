@@ -152,7 +152,9 @@ test('release page never links a missing local installer', async ({
   }
   if (
     installers.length === 0 &&
-    (await page.locator('main a[href$=".exe"]').count()) === 0
+    (await page
+      .locator('main a[href$=".exe"], main a[href$=".zip"]')
+      .count()) === 0
   ) {
     await expect(page.getByText('Public release pending')).toBeVisible()
   }

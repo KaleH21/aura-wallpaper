@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
+
+- Bundle MPV, FFmpeg and FFprobe in the Windows installer for live wallpapers.
+- Package the Windows x64 setup executable in a ZIP for the website download.
 
 - Restore missing files for the four built-in wallpapers at startup while keeping favorites and history.
-- Include a checksum-verified media setup script in the Windows base installer and report missing MPV immediately when applying an existing live wallpaper.
+- Report missing MPV immediately when applying an existing live wallpaper.
 
 ## 0.1.2
 

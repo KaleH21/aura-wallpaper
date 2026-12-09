@@ -20,11 +20,11 @@ The build writes `dist/` and prepares the Pagefind index. Production serves stat
 
 ## Add a downloadable build
 
-Copy each approved build to `public/downloads/<platform>/<version>/<architecture>/` and run `pnpm build`. The build calculates size and SHA-256 and lists new and previous versions automatically. Restart the dev server after adding a file if you are previewing locally. For a Git-connected Vercel deployment, commit and push the installer with the website changes.
+The desktop `scripts/build.ps1` writes the Windows x64 ZIP here with its setup executable in `app/`. Copy other approved builds to `public/downloads/<platform>/<version>/<architecture>/` and run `pnpm build`. The build calculates size and SHA-256 and lists new and previous versions automatically. Restart the dev server after adding a file if you are previewing locally. For a Git-connected Vercel deployment, commit and push the download asset with the website changes.
 
 ```text
 public/downloads/
-  windows/0.1.0/x64/AuraWallpaper_0.1.0_x64-base-setup.exe
+  windows/1.0.0/x64/AuraWallpaper_1.0.0_x64.zip
   macos/<version>/<architecture>/<installer>
   linux/<version>/<architecture>/<installer>
 ```

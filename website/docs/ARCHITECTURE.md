@@ -6,4 +6,6 @@ The shared language icon links directly to the matching static route. The theme 
 
 The static build discovers installers under `public/downloads/<platform>/<version>/<architecture>/`, reads optional release notes and computes package size and SHA-256. The same loader verifies explicit local manifest entries and incorporates external URLs. The browser release utility and Node CLI remain available for explicit Windows registrations. There is no runtime server or storage requirement.
 
+The Desktop packaging script puts the Windows download ZIP in the versioned directory. The ZIP contains the setup executable under `app/`. The site renders the release and its checksum when the archive is present.
+
 The site's domain and path are build configuration. Crawlable production output requires an approved HTTPS origin and explicit indexable mode. Astro's CSP metadata applies on any static host and allows the WebAssembly used by Pagefind. Header examples add framing and content-type checks on supported hosts.

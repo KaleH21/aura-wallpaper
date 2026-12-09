@@ -1,11 +1,7 @@
-param([string]$Destination)
+param([string]$Destination, [string]$ArchiveDirectory)
 $ErrorActionPreference = 'Stop'
 if (!$Destination) {
-    $Destination = if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'aurawallpaper.exe') -PathType Leaf) {
-        Join-Path $PSScriptRoot 'tools'
-    } else {
-        Join-Path (Split-Path $PSScriptRoot -Parent) 'src-tauri/resources/tools'
-    }
+    $Destination = Join-Path (Split-Path $PSScriptRoot -Parent) 'src-tauri/resources/tools'
 }
 $destinationPath = [IO.Path]::GetFullPath($Destination)
 $staging = Join-Path ([IO.Path]::GetTempPath()) ("aurawallpaper-" + [guid]::NewGuid())
@@ -26,10 +22,16 @@ $archives = @(
     }
 )
 try {
+    $notices = Join-Path $staging 'licenses'
     $verifiedFiles = foreach ($archive in $archives) {
-        $zip = Join-Path $staging ($archive.Name + '.zip')
-        curl.exe --fail --silent --show-error --location --retry 2 --connect-timeout 15 --max-time 600 --proto '=https' --proto-redir '=https' $archive.Url -o $zip
-        if ($LASTEXITCODE) { throw "Could not download $($archive.Name)" }
+        $archiveName = $archive.Name + '.zip'
+        if ($ArchiveDirectory) {
+            $zip = Join-Path $ArchiveDirectory $archiveName
+        } else {
+            $zip = Join-Path $staging $archiveName
+            curl.exe --fail --silent --show-error --location --retry 2 --connect-timeout 15 --max-time 600 --proto '=https' --proto-redir '=https' $archive.Url -o $zip
+            if ($LASTEXITCODE) { throw "Could not download $($archive.Name)" }
+        }
         if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $archive.Sha256) {
             throw "Checksum mismatch for $($archive.Name)."
         }
@@ -43,9 +45,20 @@ try {
         if ($archive.Name -eq 'mpv') {
             Get-ChildItem -LiteralPath $expanded -File -Recurse -Filter '*.dll' | ForEach-Object FullName
         }
+        $noticeDirectory = Join-Path $notices $archive.Name
+        foreach ($file in (Get-ChildItem -LiteralPath $expanded -File -Recurse)) {
+            if ($file.Name -notmatch '^(copyright|copying|licen[cs]e|notice|readme)([._-].*)?$') { continue }
+            $relative = $file.FullName.Substring($expanded.Length + 1)
+            $noticePath = Join-Path $noticeDirectory $relative
+            [void][IO.Directory]::CreateDirectory((Split-Path $noticePath -Parent))
+            Copy-Item -LiteralPath $file.FullName -Destination $noticePath
+        }
     }
     Copy-Item -LiteralPath $verifiedFiles -Destination $destinationPath
-    Write-Output "Media tools installed in $destinationPath. Reopen AuraWallpaper to import or play a video."
+    if (Test-Path -LiteralPath $notices -PathType Container) {
+        Copy-Item -LiteralPath $notices -Destination $destinationPath -Recurse -Force
+    }
+    Write-Output "Media tools staged in $destinationPath."
 } finally {
     $verified = [IO.Path]::GetFullPath($staging)
     if ((Split-Path $verified -Parent) -eq [IO.Path]::GetTempPath().TrimEnd('\') -and

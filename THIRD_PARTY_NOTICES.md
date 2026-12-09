@@ -4,8 +4,11 @@ Dependency versions are recorded in pnpm-lock.yaml and src-tauri/Cargo.lock. Rev
 
 MPV licensing depends on its build configuration. FFmpeg licensing depends on its enabled components, including libx264. Identify the exact binaries and obtain the matching license texts, build configuration and corresponding source where required before redistribution. Review codec obligations separately. No project-wide license is declared pending that review.
 
-For development testing, the media script selects the upstream MPV 0.41.0 Windows MSVC release asset and Gyan's FFmpeg 8.0.1 Essentials package. The script pins the SHA-256 digest of each archive. Preserve corresponding source and license notices for any redistributed binaries.
+The Windows bundle uses the upstream MPV 0.41.0 Windows MSVC release asset and Gyan's FFmpeg 8.0.1 Essentials package, with separate processes for MPV, FFmpeg and FFprobe. The media staging script pins the SHA-256 digest of each archive. Preserve corresponding source and license notices for any redistributed binaries.
 
-- [MPV copyright](https://github.com/mpv-player/mpv/blob/master/Copyright)
+- [MPV 0.41.0 release and source](https://github.com/mpv-player/mpv/releases/tag/v0.41.0)
+- [MPV 0.41.0 copyright](https://github.com/mpv-player/mpv/blob/v0.41.0/Copyright)
+- [Gyan's FFmpeg 8.0.1 build](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
+- [FFmpeg 8.0.1 source](https://ffmpeg.org/releases/ffmpeg-8.0.1.tar.xz)
 - [FFmpeg legal guidance](https://ffmpeg.org/legal.html)
 - [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/)

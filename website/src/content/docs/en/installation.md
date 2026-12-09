@@ -1,12 +1,12 @@
 ---
 title: 'Installation'
-description: 'Install the Windows x64 NSIS package after verifying its source and checksum.'
+description: 'Extract and install the Windows x64 download after verifying its source and checksum.'
 locale: en
 slug: installation
 updated: '2026-12-09'
 order: 2
 group: start
-version: '0.1.0'
+version: '1.0.0'
 status: available
 ---
 
@@ -16,12 +16,15 @@ Check the download page for an approved installer and its SHA-256. The package t
 
 ## Install and open
 
-Run the verified installer and follow the prompts. If Windows shows a warning, review the publisher, source and checksum before proceeding. Open AuraWallpaper from Start after installation.
+1. Download the Windows x64 package from the download page and verify its SHA-256.
+2. For a ZIP download, select **Extract All** in File Explorer, then open the extracted `app` folder.
+3. Run the setup executable and follow the prompts. If Windows shows a warning, review the publisher, source and checksum before proceeding.
+4. Open AuraWallpaper from Start. The 1.0.0 installer includes MPV, FFmpeg and FFprobe for live wallpapers.
 
 ## SHA-256
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper-setup.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.0_x64.zip
 ```
 
 > Replace the example filename with the one you downloaded, then compare the result against the release checksum.

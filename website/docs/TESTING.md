@@ -4,6 +4,8 @@ Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm build`, `pnpm link
 
 ## Recorded locally
 
+- The Windows ZIP changes passed ESLint, Astro Check, the four release tests, the static build and generated-link validation. Eleven desktop and mobile Chromium checks passed against the built site using the available Chromium binary. The desktop run skipped the mobile-only transfer-budget check. Both download pages displayed the SHA-256 of the 77,064,142-byte Windows ZIP, and the copy in the static output matched the source asset.
+
 - The Node manifest and site configuration tests passed.
 - The empty public release manifest and downloads directory passed build-time validation.
 - The real local base NSIS package was verified at 3,422,008 bytes with SHA-256 `9048bcd389b1f421a0a7def07694c423388c2b5d1f73dd3ff81933c06499fe49`, matching the Desktop acceptance report. Its stub is x86. Public release metadata was left empty.

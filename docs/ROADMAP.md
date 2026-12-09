@@ -17,6 +17,8 @@
 - [x] Produce and smoke-test unsigned x64 NSIS previews with and without media tools. Verify installation, removal, packaged binaries and the WebView2 close lifecycle.
 - [ ] Verify the base installer's separate media setup and static sample behavior on a clean Windows profile.
 - [ ] Complete redistribution review and code signing for a production release.
+- [x] Build the local 1.0.0 Windows ZIP, verify the bundled media tools and start the extracted app with an isolated library.
+- [ ] Verify the 1.0.0 Windows ZIP on a clean system, including the bundled media tools and video playback without a separate setup script.
 - [x] Integrate Tauri Updater and add the signed Windows release workflow.
 - [x] Publish the HTTPS release manifest with production keys.
 - [ ] Verify an installed 0.1.2 client upgrades from the public feed when a later version is available.

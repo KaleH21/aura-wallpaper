@@ -15,7 +15,7 @@ pnpm lint
 pnpm typecheck
 pnpm test
 cargo test --locked --manifest-path src-tauri/Cargo.toml
-pnpm tauri build
+./scripts/build.ps1
 ```
 
 On PowerShell installations that restrict script shims, use `pnpm.cmd`. Run the scripts in `scripts/` for environment validation, tests and packaging.
@@ -24,7 +24,7 @@ On PowerShell installations that restrict script shims, use `pnpm.cmd`. Run the 
 
 Import media with the toolbar or drop local files onto the management window. Open a wallpaper's details to choose a display and scaling mode. Use the heart button to save a favorite and use Performance to control live playback. Close the main window to leave the tray running. Use Exit in the tray menu to release player resources.
 
-Installer output is under `src-tauri/target/release/bundle/nsis/` or `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/` for an explicit x64 target. Review [media dependencies and redistribution](THIRD_PARTY_NOTICES.md) before distributing a build, and see [Troubleshooting](docs/TROUBLESHOOTING.md) for startup or playback errors.
+The Windows release build packages MPV, FFmpeg and FFprobe in the NSIS installer and writes the download ZIP to `website/public/downloads/windows/<version>/x64/`. Review [media dependencies and redistribution](THIRD_PARTY_NOTICES.md) before distributing a build, and see [Troubleshooting](docs/TROUBLESHOOTING.md) for startup or playback errors.
 
 ## Official website
 

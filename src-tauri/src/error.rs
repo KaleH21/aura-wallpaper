@@ -18,7 +18,7 @@ pub enum Error {
     Image(#[from] image::ImageError),
     #[error("A background operation could not complete.")]
     Internal,
-    #[error("{0}.exe is missing. Run install-media.ps1 from the AuraWallpaper installation folder, then retry.")]
+    #[error("{0}.exe is missing. Reinstall AuraWallpaper from the Windows package, then retry.")]
     MissingMediaTool(&'static str),
     #[error("The required system tool is unavailable.")]
     MissingTool,

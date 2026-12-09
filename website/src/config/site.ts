@@ -1,5 +1,5 @@
 export const product = 'AuraWallpaper'
-export const desktopVersion = '0.1.0'
+export const desktopVersion = '1.0.0'
 export const locales = ['en', 'vi'] as const
 export type Locale = (typeof locales)[number]
 export type Localized<T = string> = Record<Locale, T>

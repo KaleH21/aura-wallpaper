@@ -1,5 +1,9 @@
 # Testing
 
+The 1.0.0 release changes passed desktop ESLint, TypeScript, eight frontend tests, Vite build, Rust formatting, Clippy, seven Rust unit tests and the FFmpeg profile integration test. The staged FFmpeg encoded an H.264 clip, FFprobe read its 320×180 video stream, and MPV decoded a frame.
+
+The local Windows GNU x64 NSIS installer was extracted and its app version, updater configuration and media tool hashes were verified. The extracted executable started its tray and created a library in an isolated directory. The download ZIP preserved the installer's SHA-256. A full installer and desktop playback smoke test on a clean Windows profile remains open.
+
 Run `scripts/test.ps1` for frontend and Rust checks. Run `scripts/desktop-test.ps1 -ToolsDirectory <tools-dir>` in an interactive session to generate a temporary clip, inspect it with FFprobe, start embedded MPV, query its video output, pause and resume, and check process cleanup. Use `scripts/smoke-installer.ps1 -Installer <setup.exe>` from a dedicated test profile for the NSIS and WebView lifecycle checks.
 
 ## Desktop interface refresh

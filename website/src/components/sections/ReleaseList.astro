@@ -68,6 +68,13 @@ const pending = vi
                 {release.releaseNotes && (
                   <p class="notes">{release.releaseNotes[locale]}</p>
                 )}
+                {id === 'windows' && release.installerType === 'zip' && (
+                  <p>
+                    {vi
+                      ? 'Giải nén ZIP, mở thư mục app rồi chạy tệp cài đặt.'
+                      : 'Extract the ZIP, open the app folder, and run the installer.'}
+                  </p>
+                )}
                 {release.signed === false && (
                   <p class="unsigned">
                     {id === 'windows'
@@ -88,6 +95,7 @@ const pending = vi
                     <Icon name="download" size={18} />
                     {vi ? 'Tải xuống' : 'Download'} {name}{' '}
                     {release.architecture}
+                    {release.installerType === 'zip' && ' (ZIP)'}
                   </a>
                 </div>
                 <details>

@@ -380,21 +380,21 @@ export const faqs = [
   {
     en: [
       'Can I use my own video?',
-      'Yes. Import a supported local video and apply it to a display with the MPV media tools available.',
+      'Yes. The Windows 1.0.0 installer includes the video tools. Import a supported local video and apply it to a display.',
     ],
     vi: [
       'Tôi có thể dùng video của mình không?',
-      'Có. Nhập video cục bộ được hỗ trợ và áp dụng cho màn hình khi đã có các công cụ media MPV phù hợp.',
+      'Có. Bộ cài Windows 1.0.0 tích hợp sẵn các công cụ video. Hãy nhập video cục bộ được hỗ trợ rồi áp dụng cho màn hình.',
     ],
   },
   {
     en: [
       'Does it work offline?',
-      'The local library and wallpaper workflows work offline once the app and required media tools are installed. Provider links and direct downloads need a connection.',
+      'The local library and wallpaper features work offline after installation. Provider links and direct downloads need a connection.',
     ],
     vi: [
       'Ứng dụng có chạy ngoại tuyến không?',
-      'Thư viện và hình nền cục bộ dùng được ngoại tuyến sau khi cài ứng dụng cùng công cụ media cần thiết. Liên kết nhà cung cấp và chức năng tải cần mạng.',
+      'Thư viện và hình nền cục bộ dùng được ngoại tuyến sau khi cài ứng dụng. Liên kết nhà cung cấp và chức năng tải cần mạng.',
     ],
   },
   {
