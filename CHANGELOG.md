@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.1
+
+- Keep live wallpaper playback active when AuraWallpaper itself covers the screen. Select an Explorer WorkerW window that covers the target monitor.
+
 - Added a branded startup screen and reorganized Playlists, Downloads, Performance, and Settings for compact and wide desktop windows.
 
 - Refined desktop navigation, wallpaper browsing, details, discovery, downloads, playlists, scheduling, performance, and settings in both themes. Added loading, retry, and action feedback to the library and wallpaper controls.

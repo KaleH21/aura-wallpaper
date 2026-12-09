@@ -8,6 +8,8 @@ Startup reuses the bundled app icon while the preferences request and the first 
 
 Static wallpaper uses IDesktopWallpaper. A live session owns a native child surface and MPV process. Probe Explorer topology before embedding, and apply a static frame if the topology or decoder fails. Keep optional network work isolated from startup. Pause policies are separate from a user's chosen wallpaper so that a temporary interruption can be reversed.
 
+WorkerW selection checks Explorer ownership and client bounds for the target monitor. Fullscreen detection excludes AuraWallpaper's own windows.
+
 A small native window receives power, session and display changes while the main window is closed. The Rust event loop owns MPV hosts and releases them when the desktop is unavailable. Foreground coverage and player liveness are sampled while live playback is configured.
 
 Balanced and Eco resolve a bounded playback source before creating MPV. One background encoder creates and caches missing variants. The static wallpaper remains visible during preparation. A short MPV IPC probe checks the selected decoder and reduces the target when MPV uses software decoding. The engine cancels automatic encoding when there is no active request for the variant.

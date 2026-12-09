@@ -20,10 +20,10 @@ use windows::{
             },
             WindowsAndMessaging::{
                 CreateWindowExW, DestroyWindow, EnumWindows, FindWindowExW, FindWindowW,
-                GetClientRect, GetForegroundWindow, GetWindowRect, IsWindow, SendMessageTimeoutW,
-                SystemParametersInfoW, SMTO_ABORTIFHUNG, SPIF_SENDCHANGE, SPIF_UPDATEINIFILE,
-                SPI_SETDESKWALLPAPER, WS_CHILD, WS_DISABLED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
-                WS_EX_TRANSPARENT, WS_VISIBLE,
+                GetClientRect, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId,
+                IsWindow, SendMessageTimeoutW, SystemParametersInfoW, SMTO_ABORTIFHUNG,
+                SPIF_SENDCHANGE, SPIF_UPDATEINIFILE, SPI_SETDESKWALLPAPER, WS_CHILD, WS_DISABLED,
+                WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT, WS_VISIBLE,
             },
         },
     },
@@ -206,24 +206,39 @@ pub fn apply(path: &Path, monitor: &str, mode: &str) -> Result<()> {
     Ok(())
 }
 
-fn worker() -> Result<HWND> {
-    struct Search {
-        host: Option<HWND>,
+fn worker(monitor: &Monitor) -> Result<(HWND, i32, i32)> {
+    struct Search<'a> {
+        monitor: &'a Monitor,
+        host: Option<(HWND, i32, i32)>,
     }
     unsafe extern "system" fn inspect(hwnd: HWND, param: LPARAM) -> BOOL {
         // LPARAM is borrowed only during synchronous EnumWindows.
-        let search = unsafe { &mut *(param.0 as *mut Search) };
+        let search = unsafe { &mut *(param.0 as *mut Search<'_>) };
         if unsafe { FindWindowExW(Some(hwnd), None, w!("SHELLDLL_DefView"), PCWSTR::null()) }
             .is_ok()
         {
+            let mut explorer = 0;
+            unsafe { GetWindowThreadProcessId(hwnd, Some(&mut explorer)) };
             // Some Explorer versions nest WorkerW alongside DefView under Progman.
             // Older layouts use the next top-level WorkerW behind DefView.
-            search.host = unsafe { FindWindowExW(Some(hwnd), None, w!("WorkerW"), PCWSTR::null()) }
-                .or_else(|_| unsafe {
-                    FindWindowExW(None, Some(hwnd), w!("WorkerW"), PCWSTR::null())
-                })
-                .ok();
-            return BOOL(0);
+            for (parent, after) in [(Some(hwnd), None), (None, Some(hwnd))] {
+                let mut after = after;
+                // Check each candidate before using it as the parent of a native child.
+                while let Ok(host) =
+                    unsafe { FindWindowExW(parent, after, w!("WorkerW"), PCWSTR::null()) }
+                {
+                    let mut owner = 0;
+                    unsafe { GetWindowThreadProcessId(host, Some(&mut owner)) };
+                    if let Some((x, y)) = (owner != 0 && owner == explorer)
+                        .then(|| worker_origin(host, search.monitor))
+                        .flatten()
+                    {
+                        search.host = Some((host, x, y));
+                        return BOOL(0);
+                    }
+                    after = Some(host);
+                }
+            }
         }
         BOOL(1)
     }
@@ -240,13 +255,36 @@ fn worker() -> Result<HWND> {
             500,
             None,
         );
-        let mut search = Search { host: None };
-        let _ = EnumWindows(Some(inspect), LPARAM((&mut search as *mut Search) as isize));
-        search
-            .host
-            .filter(|host| IsWindow(Some(*host)).as_bool())
-            .ok_or(Error::DesktopUnavailable)
+        let mut search = Search {
+            monitor,
+            host: None,
+        };
+        let _ = EnumWindows(
+            Some(inspect),
+            LPARAM((&mut search as *mut Search<'_>) as isize),
+        );
+        search.host.ok_or(Error::DesktopUnavailable)
     }
+}
+
+fn worker_origin(host: HWND, monitor: &Monitor) -> Option<(i32, i32)> {
+    use windows::Win32::Foundation::POINT;
+    let mut origin = [POINT {
+        x: monitor.x,
+        y: monitor.y,
+    }];
+    let mut bounds = RECT::default();
+    // Map screen coordinates into the borrowed Explorer window and verify its client bounds.
+    unsafe {
+        GetClientRect(host, &mut bounds).ok()?;
+        MapWindowPoints(None, Some(host), &mut origin);
+    }
+    let [origin] = origin;
+    (origin.x >= bounds.left
+        && origin.y >= bounds.top
+        && origin.x + monitor.width <= bounds.right
+        && origin.y + monitor.height <= bounds.bottom)
+        .then_some((origin.x, origin.y))
 }
 
 pub struct Host {
@@ -256,31 +294,16 @@ pub struct Host {
 
 impl Host {
     pub fn create(monitor: &Monitor) -> Result<Self> {
-        let parent = worker()?;
+        let (parent, x, y) = worker(monitor)?;
         // Create a disabled native child on the event-loop thread, with no focus or taskbar presence.
         unsafe {
-            use windows::Win32::Foundation::POINT;
-            let mut origin = [POINT {
-                x: monitor.x,
-                y: monitor.y,
-            }];
-            MapWindowPoints(None, Some(parent), &mut origin);
-            let mut bounds = RECT::default();
-            GetClientRect(parent, &mut bounds).map_err(|_| Error::DesktopUnavailable)?;
-            if origin[0].x < bounds.left
-                || origin[0].y < bounds.top
-                || origin[0].x + monitor.width > bounds.right
-                || origin[0].y + monitor.height > bounds.bottom
-            {
-                return Err(Error::DesktopUnavailable);
-            }
             let child = CreateWindowExW(
                 WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT,
                 w!("STATIC"),
                 w!("AuraWallpaper surface"),
                 WS_CHILD | WS_VISIBLE | WS_DISABLED,
-                origin[0].x,
-                origin[0].y,
+                x,
+                y,
                 monitor.width,
                 monitor.height,
                 Some(parent),
@@ -317,6 +340,12 @@ pub fn foreground_covers(monitor: &Monitor) -> bool {
     unsafe {
         let hwnd = GetForegroundWindow();
         if hwnd.is_invalid() {
+            return false;
+        }
+        let mut process = 0;
+        GetWindowThreadProcessId(hwnd, Some(&mut process));
+        // Applying a wallpaper from the management window must work even when it is maximized.
+        if process == std::process::id() {
             return false;
         }
         let mut name = [0u16; 64];

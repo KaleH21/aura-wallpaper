@@ -1,0 +1,9 @@
+{
+  "channel": "preview",
+  "installerType": "nsis",
+  "signed": false,
+  "releaseNotes": {
+    "en": "Fixes live wallpaper pausing when AuraWallpaper covers the display and improves Explorer desktop surface selection. This base installer requires separate compatible media tools for live wallpapers.",
+    "vi": "Sửa lỗi hình nền động bị tạm dừng khi cửa sổ AuraWallpaper phủ màn hình và cải thiện cách chọn vùng hiển thị của Explorer. Bộ cài cơ bản cần bộ công cụ media tương thích được cài riêng để phát hình nền động."
+  }
+}

@@ -8,6 +8,7 @@ import { desktop, errorText, imageUrl, type Preferences, type Wallpaper } from '
 import { useWorkspace, type Page } from '../stores/workspace'
 import i18n, { systemLanguage } from '../i18n'
 import logo from '../../src-tauri/icons/icon.png'
+import { version } from '../../src-tauri/tauri.conf.json'
 
 const Discovery = lazy(() => import('../features/Discovery'))
 const Playlists = lazy(() => import('../features/Playlists'))
@@ -249,7 +250,7 @@ export function App() {
           </section>
         </>}
         {page === 'about' && <section className="tool-page"><h1>{t('about')}</h1><div className="panel about-panel">
-          <img src={logo} alt="" width="54" height="54" /><div><h2>AuraWallpaper</h2><p>{t('version')}</p><p>{t('offline')}</p></div>
+          <img src={logo} alt="" width="54" height="54" /><div><h2>AuraWallpaper</h2><p>{t('version', { version })}</p><p>{t('offline')}</p></div>
         </div></section>}
         <Suspense fallback={<p className="empty" role="status">{t('loading')}</p>}>
           {page === 'settings' && <SettingsPage preferences={preferences} disabled={Boolean(busy)}

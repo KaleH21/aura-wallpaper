@@ -145,7 +145,7 @@
   "optimizing": "Preparing a lighter wallpaper",
   "seconds": "{{count}} s",
   "offline": "Local wallpaper management for Windows.",
-  "version": "Version 0.1.0",
+  "version": "Version {{version}}",
   "landscape": "Landscape",
   "nature": "Nature",
   "minimalist": "Minimalist",

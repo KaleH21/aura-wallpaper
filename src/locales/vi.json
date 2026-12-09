@@ -144,7 +144,7 @@
   "optimizing": "Đang tạo bản video nhẹ hơn",
   "seconds": "{{count}} giây",
   "offline": "Quản lý hình nền cục bộ trên Windows.",
-  "version": "Phiên bản 0.1.0",
+  "version": "Phiên bản {{version}}",
   "landscape": "Phong cảnh",
   "nature": "Thiên nhiên",
   "minimalist": "Tối giản",

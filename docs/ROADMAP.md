@@ -16,4 +16,5 @@
 - [ ] Verify Windows 10, Windows 11 and integrated-GPU acceptance. Complete prolonged stability and live playback benchmarks.
 - [x] Produce and smoke-test unsigned x64 NSIS previews with and without media tools. Verify installation, removal, packaged binaries and the WebView2 close lifecycle.
 - [ ] Complete redistribution review and code signing for a production release.
+- [ ] Set up signed Tauri updater artifacts and an HTTPS release manifest. Verify upgrades from the first updater-enabled version.
 - [ ] Verify and publish the independent static product website. See the [website roadmap](../website/docs/ROADMAP.md).
