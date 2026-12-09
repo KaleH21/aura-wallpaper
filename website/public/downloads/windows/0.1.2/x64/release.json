@@ -1,0 +1,9 @@
+{
+  "channel": "preview",
+  "installerType": "nsis",
+  "signed": false,
+  "releaseNotes": {
+    "en": "Adds signed in-app updates, repairs missing sample wallpapers, and includes install-media.ps1 to set up MPV and FFmpeg for live wallpapers. Install this version manually to enable future updates.",
+    "vi": "Thêm cập nhật có chữ ký trong ứng dụng, khôi phục hình nền mẫu bị thiếu và cung cấp install-media.ps1 để cài MPV và FFmpeg cho hình nền động. Cài thủ công phiên bản này để nhận các bản cập nhật sau."
+  }
+}

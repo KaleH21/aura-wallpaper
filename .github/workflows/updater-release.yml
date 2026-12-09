@@ -40,6 +40,7 @@ jobs:
           $path = Join-Path $env:RUNNER_TEMP 'aura-updater.json'
           $config | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $path -Encoding utf8NoBOM
       - uses: tauri-apps/tauri-action@v1
+        id: signed
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -50,3 +51,9 @@ jobs:
           releaseDraft: true
           uploadUpdaterJson: true
           args: --target x86_64-pc-windows-msvc --bundles nsis --config "${{ runner.temp }}/aura-updater.json"
+      - name: Use public download URLs in the updater manifest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AURA_VERSION: ${{ steps.signed.outputs.appVersion }}
+        run: ./scripts/set-updater-download-urls.ps1 -Repository $env:GITHUB_REPOSITORY -Tag "v$env:AURA_VERSION"

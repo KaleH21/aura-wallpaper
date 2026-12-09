@@ -18,5 +18,6 @@
 - [ ] Verify the base installer's separate media setup and static sample behavior on a clean Windows profile.
 - [ ] Complete redistribution review and code signing for a production release.
 - [x] Integrate Tauri Updater and add the signed Windows release workflow.
-- [ ] Publish the HTTPS release manifest with production keys and verify an upgrade from the first updater-enabled version.
+- [x] Publish the HTTPS release manifest with production keys.
+- [ ] Verify an installed 0.1.2 client upgrades from the public feed when a later version is available.
 - [ ] Verify and publish the independent static product website. See the [website roadmap](../website/docs/ROADMAP.md).

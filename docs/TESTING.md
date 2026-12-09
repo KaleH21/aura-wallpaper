@@ -20,6 +20,8 @@ The unsigned Windows x64 installer `AuraWallpaper_0.1.0_x64-layout-startup-setup
 
 For 0.1.2, the media setup script downloaded the pinned upstream archives to an isolated directory and verified their SHA-256 values. The extracted FFprobe inspected the H.264 fixture and MPV decoded a frame. The seven Rust unit tests include offline sample repair with favorites preserved.
 
+The public 0.1.2 release manifest and installer were fetched without GitHub authentication. The installer passed Minisign verification against the release public key, and its signed version matched the manifest. The website build and the 61-route link audit passed with the same installer staged for download.
+
 On Windows build 26300, the 0.1.1 native WorkerW test passed on the Explorer desktop with the MPV tools extracted from the 0.1.0 media installer. It verified video output, pause, resume, and player cleanup. The bounded FFmpeg variant test, six Rust unit tests and six frontend tests also passed.
 
 For the 0.1.2 updater, the Rust and frontend suites passed. Frontend tests exercise automatic checks, explicit installation, and retry after the feed changes. A local Windows x64 NSIS bundle generated an updater signature bound to version 0.1.2 using a temporary key. An upgrade against the production feed still needs verification.
