@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  checkLocalFiles,
   inspectExecutable,
+  loadReleases,
   validateManifest,
 } from '../scripts/releases.mjs'
 import { getSiteSettings } from '../scripts/site-settings.mjs'
@@ -40,8 +40,11 @@ test('validates release identity, dates, bilingual notes and installer URLs', ()
 
 test('checks PE headers, handles an x86 NSIS stub and rejects unregistered executables', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'aura-release-'))
-  const path = join(dir, 'setup.exe')
+  const downloads = join(dir, 'downloads')
+  const path = join(downloads, 'setup.exe')
+  const manifest = join(dir, 'releases.json')
   try {
+    await mkdir(downloads)
     const file = Buffer.alloc(200)
     file.write('MZ', 0)
     file.writeUInt32LE(64, 60)
@@ -50,19 +53,59 @@ test('checks PE headers, handles an x86 NSIS stub and rejects unregistered execu
     file.writeUInt16LE(2, 86)
     await writeFile(path, file)
     const facts = await inspectExecutable(path, 'x64')
-    await checkLocalFiles([{ ...fixture, ...facts }], dir)
+    await writeFile(manifest, JSON.stringify([{ ...fixture, ...facts }]))
+    assert.equal((await loadReleases(manifest, downloads)).length, 1)
     await assert.rejects(inspectExecutable(path, 'arm64'), /architecture/)
     await assert.rejects(inspectExecutable(path, 'x64', 'nsis'), /NSIS/)
-    await assert.rejects(checkLocalFiles([], dir), /Unregistered/)
+    await writeFile(manifest, '[]')
+    await assert.rejects(loadReleases(manifest, downloads), /Unregistered/)
     file.writeUInt16LE(0x14c, 68)
     file.writeUInt32LE(0xdeadbeef, 100)
     file.write('NullsoftInst', 104)
     await writeFile(path, file)
-    await assert.rejects(
-      checkLocalFiles([{ ...fixture, ...facts }], dir),
-      /architecture/,
-    )
+    await writeFile(manifest, JSON.stringify([{ ...fixture, ...facts }]))
+    await assert.rejects(loadReleases(manifest, downloads), /architecture/)
     await inspectExecutable(path, 'x64', 'nsis')
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('discovers version folders, hashes dropped packages and retains older releases', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'aura-release-'))
+  const downloads = join(dir, 'downloads')
+  const manifest = join(dir, 'releases.json')
+  try {
+    await writeFile(manifest, '[]')
+    for (const [platform, version, architecture, name] of [
+      ['linux', '2.0.0', 'x64', 'AuraWallpaper.AppImage'],
+      ['linux', '1.0.0', 'x64', 'AuraWallpaper.AppImage'],
+      ['macos', '2.0.0', 'universal', 'AuraWallpaper.dmg'],
+    ]) {
+      const path = join(downloads, platform, version, architecture)
+      await mkdir(path, { recursive: true })
+      await writeFile(join(path, name), Buffer.from('test fixture'))
+    }
+    const releases = await loadReleases(manifest, downloads)
+    assert.equal(releases.length, 3)
+    const mac = releases.find((item) => item.platform === 'macos')
+    assert.equal(
+      mac.downloadUrl,
+      '/downloads/macos/2.0.0/universal/AuraWallpaper.dmg',
+    )
+    assert.equal(mac.fileSize, 12)
+    assert.match(mac.sha256, /^[a-f0-9]{64}$/)
+    assert.equal(mac.channel, 'preview')
+    assert.equal(mac.publishedAt, undefined)
+    assert.equal(mac.signed, undefined)
+    await writeFile(
+      join(downloads, 'macos/2.0.0/universal/unsupported.exe'),
+      'invalid package',
+    )
+    await assert.rejects(
+      loadReleases(manifest, downloads),
+      /Unsupported installer extension/,
+    )
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

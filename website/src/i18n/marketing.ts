@@ -44,11 +44,11 @@ export const pages = {
   download: {
     en: [
       'Download',
-      'Find verified AuraWallpaper Windows installers, release notes, checksums and installation help.',
+      'Browse available AuraWallpaper installers by operating system and version, with SHA-256 checksums and installation help.',
     ],
     vi: [
       'Tải xuống',
-      'Tìm bộ cài AuraWallpaper đã xác minh cho Windows, ghi chú phát hành, mã kiểm tra và hướng dẫn cài đặt.',
+      'Xem các bộ cài AuraWallpaper theo hệ điều hành và phiên bản, kèm mã SHA-256 và hướng dẫn cài đặt.',
     ],
   },
   docs: {

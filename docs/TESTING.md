@@ -2,6 +2,20 @@
 
 Run `scripts/test.ps1` for frontend and Rust checks. Run `scripts/desktop-test.ps1 -ToolsDirectory <tools-dir>` in an interactive session to generate a temporary clip, inspect it with FFprobe, start embedded MPV, query its video output, pause and resume, and check process cleanup. Use `scripts/smoke-installer.ps1 -Installer <setup.exe>` from a dedicated test profile for the NSIS and WebView lifecycle checks.
 
+## Desktop interface refresh
+
+ESLint, TypeScript, the Vite production build, Vitest (four tests), and the Rust formatting check passed. Vitest covers featured apply, Favorites filtering, retry after a library error, and keeping cards visible while a filter loads.
+
+Headless Chrome checked the production UI with fixture IPC responses at viewport widths of 1260, 760, and 600 pixels. The Vietnamese interface was checked in dark and light themes. Checks covered the overview, grid and list layouts, details dialog and its apply feedback, discovery, downloads, playlists, performance, settings, and about. Packaged WebView2 and live Windows integration remain in the acceptance matrix below.
+
+The local `AuraWallpaper_0.1.0_x64-ui-setup.exe` was built as an unsigned NSIS installer with the staged media tools. The executable was confirmed to contain the current frontend asset keys, and the extracted installer payload matched the SHA-256 hashes of the built executable and staged media files. The running AuraWallpaper session was left open, so this build did not run the install and uninstall smoke test.
+
+## Startup and layout update
+
+ESLint, TypeScript, the production build, Vitest (six tests), and the Rust formatting check passed. The startup tests verify the handoff after the first library response and the handoff when a request remains pending. Headless Chrome checked the revised layouts at 1260, 760, and 600 pixels, switched between the playlist editor and schedule, applied the light theme, and verified that reduced motion disables the startup spinner. Browser tests used fixture IPC responses.
+
+The unsigned Windows x64 installer `AuraWallpaper_0.1.0_x64-layout-startup-setup.exe` contains the current logo and updated frontend chunks. The extracted executable and media payload matched their source hashes. The existing app session stayed open, so install, uninstall, and native WebView2 launch were outside this check.
+
 ## Windows acceptance matrix
 
 Repeat these cases on Windows 10 and Windows 11 x64 with an integrated GPU and a two-display setup.

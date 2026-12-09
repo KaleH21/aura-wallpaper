@@ -18,7 +18,26 @@ pnpm preview
 
 The build writes `dist/` and prepares the Pagefind index. Production serves static files. Populate `.env` from `.env.example` or set the same variables in your host. See [deployment](docs/DEPLOYMENT.md), [current verification](docs/TESTING.md) and [roadmap](docs/ROADMAP.md).
 
-## Prepare and publish an installer
+## Add a downloadable build
+
+Copy each approved build to `public/downloads/<platform>/<version>/<architecture>/` and run `pnpm build`. The build calculates size and SHA-256 and lists new and previous versions automatically. Restart the dev server after adding a file if you are previewing locally. For a Git-connected Vercel deployment, commit and push the installer with the website changes.
+
+```text
+public/downloads/
+  windows/0.1.0/x64/AuraWallpaper_0.1.0_x64-base-setup.exe
+  macos/<version>/<architecture>/<installer>
+  linux/<version>/<architecture>/<installer>
+```
+
+| Platform  | Architectures               | Formats                    |
+| --------- | --------------------------- | -------------------------- |
+| `windows` | `x64`, `x86`, `arm64`       | EXE, MSI, ZIP              |
+| `macos`   | `x64`, `arm64`, `universal` | DMG, PKG, ZIP              |
+| `linux`   | `x64`, `x86`, `arm64`       | AppImage, DEB, RPM, TAR.GZ |
+
+Drop-only packages appear as previews. An optional `release.json` beside the installer can set `channel`, `publishedAt` (YYYY-MM-DD), bilingual `releaseNotes`, `signed` and the Windows EXE `installerType`. The included [Windows preview metadata](public/downloads/windows/0.1.0/x64/release.json) is an example. Only set signing and release claims after verifying them for every package that shares that metadata file.
+
+## Prepare Windows metadata or link an external installer
 
 1. Build the Windows installer and verify that this exact file is approved for public redistribution. Confirm Windows architecture, signing status and bilingual release notes. Authenticode status can be checked in PowerShell with `Get-AuthenticodeSignature -LiteralPath <installer.exe>`.
 2. Open `/release-prep/` in a local preview or on HTTPS. Select the EXE, enter the release details and export the JSON. The tool reads the EXE locally and calculates its SHA-256.
@@ -39,7 +58,7 @@ pnpm release:add --installer "path/to/AuraWallpaper-setup.exe" --version 1.2.3 -
 
 Use `--signed` only after verifying Authenticode. Use `--url https://…/AuraWallpaper-setup.exe` to register an externally hosted file. Check that the external asset matches the original EXE. The build validates local assets directly and can build without reaching an upstream release API.
 
-The manifest is `src/data/releases.json`. Deploy a new build to update the download page and changelog. Existing manifest entries remain in version history. For a self-hosted EXE, provide the approved asset to the build through your checkout or artifact pipeline. The folder ignores binary files by default. Use external assets when hosting limits make storing an installer in the website repository unsuitable.
+Explicit entries in `src/data/releases.json` remain supported for external links and earlier registrations. Use an external asset when the installer exceeds your Git or static hosting limits.
 
 ## Edit content and branding
 

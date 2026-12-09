@@ -1,4 +1,4 @@
-import { checkLocalFiles, readManifest } from './releases.mjs'
+import { loadReleases } from './releases.mjs'
 
-await checkLocalFiles(await readManifest())
-console.log('Release manifest and local installers verified.')
+const releases = await loadReleases()
+console.log(`${releases.length} release asset(s) verified.`)

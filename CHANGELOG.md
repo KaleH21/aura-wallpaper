@@ -2,7 +2,12 @@
 
 ## Unreleased
 
+- Added a branded startup screen and reorganized Playlists, Downloads, Performance, and Settings for compact and wide desktop windows.
+
+- Refined desktop navigation, wallpaper browsing, details, discovery, downloads, playlists, scheduling, performance, and settings in both themes. Added loading, retry, and action feedback to the library and wallpaper controls.
+
 - Added the static AuraWallpaper website source, bilingual guides and build-time Windows release management.
+- Added platform and version folders for static installer downloads and attached the Windows x64 0.1.0 base preview to the website.
 
 - Balanced and Eco automatically prepare and reuse smaller wallpaper videos, with lower targets when MPV reports software decoding.
 - Bound MPV's packet buffering in lower profiles and release paused Balanced playback after sustained full-screen coverage.

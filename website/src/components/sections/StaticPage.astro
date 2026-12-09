@@ -1,7 +1,7 @@
 ---
 import { asset, desktopVersion, localPath, type Locale } from '../../config/site'
 import { faqs, features, pages, statusLabels, type Page } from '../../i18n/marketing'
-import { featuredRelease, releases, releaseHref } from '../../data/releases'
+import { featuredRelease, releases, releaseHref, releasePlatforms } from '../../data/releases'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Icon from '../ui/Icon.astro'
 import Home from './Home.astro'
@@ -23,7 +23,7 @@ const url = (route: string) => Astro.site ? new URL(route, Astro.site).href : ro
 const schema: object[] = []
 if (page === 'home') {
   schema.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'AuraWallpaper', inLanguage: locale, url: siteUrl })
-  schema.push({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'AuraWallpaper', description, operatingSystem: 'Windows 10 and 11 (x64)', applicationCategory: 'DesktopEnhancementApplication', softwareVersion: featuredRelease?.version ?? desktopVersion, downloadUrl: featuredRelease ? url(releaseHref(featuredRelease)) : undefined, featureList: features.map((item) => item.title[locale]), url: siteUrl })
+  schema.push({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'AuraWallpaper', description, operatingSystem: ['Windows 10 and 11 (x64)', ...new Set(releases.filter((item) => item.platform !== 'windows').map((item) => releasePlatforms[item.platform]))].join(', '), applicationCategory: 'DesktopEnhancementApplication', softwareVersion: featuredRelease?.version ?? desktopVersion, downloadUrl: featuredRelease ? url(releaseHref(featuredRelease)) : undefined, featureList: features.map((item) => item.title[locale]), url: siteUrl })
 }
 if (page === 'faq') schema.push({
   '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((item) => ({
@@ -72,7 +72,7 @@ if (page !== 'home' && page !== 'release-prep') schema.push({
       {page === 'release-prep' && <ReleasePrep locale={locale} />}
       {page === 'changelog' && (
         <div class="stack">
-          {releases.map((release) => <article class="panel changelog"><h2>{release.version} · {release.architecture}</h2><p><time datetime={release.publishedAt}>{release.publishedAt}</time></p><p>{release.releaseNotes[locale]}</p></article>)}
+          {releases.filter((release) => release.releaseNotes).map((release) => <article class="panel changelog"><h2>{release.version} · {releasePlatforms[release.platform]} {release.architecture}</h2>{release.publishedAt && <p><time datetime={release.publishedAt}>{release.publishedAt}</time></p>}<p>{release.releaseNotes?.[locale]}</p></article>)}
           <article class="panel changelog"><h2>{vi ? 'Chưa phát hành' : 'Unreleased'}</h2><p>{vi ? 'Balanced và Eco tự chuẩn bị video nhỏ hơn và giảm mục tiêu khi giải mã bằng CPU. Balanced giải phóng trình phát khi màn hình bị che liên tục. Đã sửa tùy chọn chọn luồng âm thanh của MPV.' : 'Balanced and Eco automatically prepare smaller videos and lower targets for software decoding. Balanced releases the player after sustained fullscreen coverage. MPV audio-track selection was corrected.'}</p></article>
           <article class="panel changelog"><h2>0.1.0 {vi ? 'thử nghiệm nội bộ' : 'internal preview'}</h2><p>{vi ? 'Bản thử nghiệm có thư viện song ngữ, SQLite, hình nền tĩnh, trình phát MPV, lịch ngày đêm, tải HTTPS và bảng Hiệu năng. Bộ cài NSIS chưa ký đã được kiểm thử cài và gỡ trên máy thử nghiệm.' : 'The preview introduced the bilingual library, SQLite, static wallpaper, MPV playback, day/night scheduling, HTTPS transfers and Performance. An unsigned NSIS installer passed installation and removal smoke tests.'}</p></article>
         </div>

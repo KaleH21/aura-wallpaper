@@ -1,0 +1,9 @@
+{
+  "channel": "preview",
+  "installerType": "nsis",
+  "signed": false,
+  "releaseNotes": {
+    "en": "Unsigned 0.1.0 base preview for Windows 10 and 11 x64. Includes static wallpapers and local library management. MPV and FFmpeg are separate, so live playback requires compatible media tools.",
+    "vi": "Bản thử nghiệm cơ bản 0.1.0 chưa ký cho Windows 10 và 11 x64. Có hình nền tĩnh và quản lý thư viện cục bộ. Để phát hình nền động, cần cài riêng các công cụ media tương thích như MPV và FFmpeg."
+  }
+}

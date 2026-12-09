@@ -62,7 +62,7 @@ const vi = locale === 'vi'
         const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))
         const release = {
           version, publishedAt: read('date'), channel: read('channel'), architecture, platform: 'windows',
-          installerType: read('type'), downloadUrl: url?.href ?? `/downloads/${file.name}`, fileSize: file.size,
+          installerType: read('type'), downloadUrl: url?.href ?? `/downloads/windows/${version}/${architecture}/${file.name}`, fileSize: file.size,
           sha256: Array.from(hash, (byte) => byte.toString(16).padStart(2, '0')).join(''),
           releaseNotes: { en: read('en'), vi: read('vi') }, signed: data.has('signed'),
         }

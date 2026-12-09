@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import i18n from '../i18n'
 import { desktop, type Wallpaper } from '../services/desktop'
 import { useWorkspace } from '../stores/workspace'
@@ -20,18 +20,49 @@ const sample: Wallpaper = {
   sourceUrl: null, description: '', tags: '',
 }
 
-afterEach(() => { cleanup(); vi.resetAllMocks() })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.resetAllMocks() })
 
-async function setup() {
+async function mockWorkspace() {
   await i18n.changeLanguage('en')
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
   useWorkspace.setState({ page: 'overview', query: '', layout: 'grid' })
   vi.mocked(desktop.preferences).mockResolvedValue({ theme: 'dark', language: 'en', autostart: false })
   vi.mocked(desktop.list).mockResolvedValue([sample])
   vi.mocked(desktop.apply).mockResolvedValue()
+}
+
+async function setup() {
+  await mockWorkspace()
   render(<App />)
   return screen.findByRole('heading', { name: 'Violet Divide' })
 }
+
+test('shows the startup logo until the initial library request settles', async () => {
+  await mockWorkspace()
+  let finish: ((items: Wallpaper[]) => void) | undefined
+  vi.mocked(desktop.list).mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+  render(<App />)
+  expect(screen.getByRole('status').textContent).toContain('Opening AuraWallpaper')
+  expect(screen.queryByRole('navigation')).toBeNull()
+  await vi.waitFor(() => expect(desktop.list).toHaveBeenCalled())
+  finish?.([sample])
+  expect(await screen.findByRole('heading', { name: 'Violet Divide' })).toBeTruthy()
+  const splash = screen.getByText('Opening AuraWallpaper…').closest('[aria-hidden="true"]')
+  expect(splash).toBeTruthy()
+  if (splash) fireEvent.animationEnd(splash)
+  expect(screen.queryByText('Opening AuraWallpaper…')).toBeNull()
+})
+
+test('opens the workspace if a startup request is slow', async () => {
+  await mockWorkspace()
+  vi.useFakeTimers()
+  vi.mocked(desktop.preferences).mockReturnValueOnce(new Promise(() => {}))
+  render(<App />)
+  expect(screen.getByRole('status').textContent).toContain('Opening AuraWallpaper')
+  await act(() => vi.advanceTimersByTimeAsync(1200))
+  expect(screen.getByRole('navigation')).toBeTruthy()
+  expect(screen.getByText('Opening AuraWallpaper…').closest('[aria-hidden="true"]')).toBeTruthy()
+})
 
 test('applies the featured wallpaper through the desktop service', async () => {
   await setup()

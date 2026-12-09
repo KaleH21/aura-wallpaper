@@ -1,2 +1,2 @@
-This directory is reserved for explicitly approved Windows release installers.
-Use the release preparation workflow documented in website/README.md.
+Put verified release files in <platform>/<version>/<arch>/ and rebuild the site.
+Platforms: windows, macos, linux. See website/README.md for formats and metadata.

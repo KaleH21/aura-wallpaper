@@ -14,6 +14,10 @@ The raw baseline samples are `.tooling/benchmark-base-tray.csv`, `.tooling/bench
 
 ## Pending benchmarks
 
+The refreshed desktop interface still needs a before-and-after measurement in packaged WebView2. Use the same wallpaper library and measure time to the first usable grid, time to the detail preview, and process-tree memory while scrolling. The browser layout check used fixture data and produced no WebView2 resource measurements.
+
+The startup screen waits at most 1.2 seconds for the initial IPC calls. That value is the handoff limit. Measure startup and animation costs separately in packaged WebView2.
+
 The WorkerW integration test verifies a generated 640×360 H.264 clip and process cleanup. It does not measure 1080p hardware decoding, GPU utilization, integrated-GPU behavior, gaming impact, sleep recovery or long-running leaks. Run `scripts/benchmark.ps1` against the application process during those scenarios. Initial targets are 15–40 MB idle for the core, 50–150 MB for core plus one 1080p player, and under 3% CPU for H.264 with hardware decoding on suitable hardware.
 
 ## Automatic variants on Windows

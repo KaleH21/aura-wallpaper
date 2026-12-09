@@ -2,6 +2,10 @@
 
 AuraWallpaper targets Windows 10 and 11 x64. Tauri hosts the React management window and the persistent tray. Rust owns SQLite, input validation, file storage, Windows integration and media processes. The UI uses typed IPC and a narrowly scoped asset protocol for local thumbnails. SQLite stores metadata under the application data directory.
 
+The management window uses shared responsive layout and theme styles. Discovery, playlists, performance, and wallpaper details are loaded on demand. The library retains its displayed results during a filter request and uses paged IPC responses. The detail dialog previews the cached thumbnail and reports completion after the desktop command returns.
+
+Startup reuses the bundled app icon while the preferences request and the first library request settle. The workspace replaces the startup screen after at most 1.2 seconds of waiting, so a slow request can finish in the existing page state. The animation runs in CSS and follows the system reduced-motion preference. Settings is loaded on demand.
+
 Static wallpaper uses IDesktopWallpaper. A live session owns a native child surface and MPV process. Probe Explorer topology before embedding, and apply a static frame if the topology or decoder fails. Keep optional network work isolated from startup. Pause policies are separate from a user's chosen wallpaper so that a temporary interruption can be reversed.
 
 A small native window receives power, session and display changes while the main window is closed. The Rust event loop owns MPV hosts and releases them when the desktop is unavailable. Foreground coverage and player liveness are sampled while live playback is configured.

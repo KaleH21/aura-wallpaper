@@ -27,7 +27,7 @@ const stepIcons = ['download', 'monitor', 'image', 'check', 'settings']
         <a class="button" href={localPath(locale, 'features')}>{t.explore}</a>
       </div>
       <p class="hero-meta"><Icon name="monitor" size={17} /> Windows 10 / 11 x64 <span aria-hidden="true">·</span>
-        {featuredRelease ? `v${featuredRelease.version}` : (vi ? `Bản thử nghiệm ${desktopVersion}` : `${desktopVersion} preview`)}</p>
+        {featuredRelease?.channel === 'stable' ? `v${featuredRelease.version}` : (vi ? `Bản thử nghiệm ${featuredRelease?.version ?? desktopVersion}` : `${featuredRelease?.version ?? desktopVersion} preview`)}</p>
     </div>
     <figure class:list={['hero-visual', { 'with-capture': capture }]}>
       <Picture class="hero-art" src={backdrop.image} formats={['avif', 'webp']} widths={[480, 760, 1200]} sizes="(max-width: 860px) 90vw, 54vw" alt={backdrop.alt[locale]} loading="eager" fetchpriority="high" />

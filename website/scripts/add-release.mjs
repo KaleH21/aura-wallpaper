@@ -2,18 +2,19 @@ import { randomUUID } from 'node:crypto'
 import { constants } from 'node:fs'
 import {
   copyFile,
+  mkdir,
   open,
   readFile,
   rename,
   unlink,
   writeFile,
 } from 'node:fs/promises'
-import { basename, resolve } from 'node:path'
+import { basename, dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import {
-  checkLocalFiles,
   downloadDirectory,
   inspectExecutable,
+  loadReleases,
   manifestPath,
   readManifest,
   safeExecutableName,
@@ -52,7 +53,7 @@ async function addRelease() {
   const name = basename(values.installer)
   if (!safeExecutableName.test(name))
     throw new Error('Use a plain Windows .exe filename.')
-  const destination = resolve(downloadDirectory, name)
+  let destination
   const temporary = `${manifestPath}.${randomUUID()}.tmp`
   const lockPath = `${manifestPath}.lock`
   const lock = await open(lockPath, 'wx')
@@ -85,7 +86,9 @@ async function addRelease() {
       architecture: values.arch,
       platform: 'windows',
       installerType: values.type,
-      downloadUrl: values.url ?? `/downloads/${name}`,
+      downloadUrl:
+        values.url ??
+        `/downloads/windows/${values.version}/${values.arch}/${name}`,
       ...binary,
       releaseNotes: {
         en: (await readFile(values['notes-en'], 'utf8')).trim(),
@@ -98,12 +101,17 @@ async function addRelease() {
       flag: 'wx',
     })
     if (release.downloadUrl.startsWith('/downloads/')) {
-      if (release.downloadUrl !== `/downloads/${name}`)
+      if (release.downloadUrl.split('/').at(-1) !== name)
         throw new Error('Use the original filename for local hosting.')
+      destination = resolve(
+        downloadDirectory,
+        release.downloadUrl.slice('/downloads/'.length),
+      )
+      await mkdir(dirname(destination), { recursive: true })
       await copyFile(values.installer, destination, constants.COPYFILE_EXCL)
       copied = true
     }
-    await checkLocalFiles(next)
+    await loadReleases(temporary)
     await rename(temporary, manifestPath)
     copied = false
     console.log(

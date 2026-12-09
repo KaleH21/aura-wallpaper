@@ -1,21 +1,23 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { listen } from '@tauri-apps/api/event'
-import { Activity, Aperture, Check, ChevronLeft, ChevronRight, Compass, Download, Film, Grid2X2, Heart, History, House,
+import { Activity, Check, ChevronLeft, ChevronRight, Compass, Download, Film, Grid2X2, Heart, History, House,
   Image, Images, Info, List, ListMusic, Monitor, Plus, Search, Settings, Sparkles } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { desktop, errorText, imageUrl, type Preferences, type Wallpaper } from '../services/desktop'
 import { useWorkspace, type Page } from '../stores/workspace'
 import i18n, { systemLanguage } from '../i18n'
+import logo from '../../src-tauri/icons/icon.png'
 
 const Discovery = lazy(() => import('../features/Discovery'))
 const Playlists = lazy(() => import('../features/Playlists'))
 const Performance = lazy(() => import('../features/Performance'))
+const SettingsPage = lazy(() => import('../features/Settings'))
 const WallpaperDetails = lazy(() => import('../features/WallpaperDetails'))
 const navigation = [
   ['workspace', [['overview', House], ['discover', Compass], ['downloads', Download]]],
   ['collections', [['library', Images], ['live', Film], ['static', Image], ['favorites', Heart], ['recent', History], ['playlists', ListMusic]]],
-  ['system', [['performance', Activity], ['settings', Settings], ['about', Info]]],
+  ['systemTools', [['performance', Activity], ['settings', Settings], ['about', Info]]],
 ] as const
 const categories = ['anime', 'nature', 'landscape', 'minimalist', 'abstract', 'space', 'cyberpunk', 'gaming',
   'pixel-art', 'architecture', 'animals', 'dark', 'fantasy', 'seasonal']
@@ -36,12 +38,19 @@ export function App() {
   const [category, setCategory] = useState('')
   const [sort, setSort] = useState('newest')
   const [preferences, setPreferences] = useState<Preferences>({ theme: 'dark', language: '', autostart: false })
+  const [preferencesReady, setPreferencesReady] = useState(false)
+  const [firstLibraryReady, setFirstLibraryReady] = useState(false)
+  const [startupTimedOut, setStartupTimedOut] = useState(false)
+  const [splashDismissed, setSplashDismissed] = useState(false)
   const showLibrary = !['performance', 'settings', 'about', 'playlists', 'discover', 'downloads'].includes(page)
+  const startupReady = preferencesReady && (firstLibraryReady || !showLibrary)
+  const starting = !startupReady && !startupTimedOut
   const toast = useCallback((message: string) => setNotice(message), [])
 
   useEffect(() => {
     let active = true
     void desktop.preferences().then(value => { if (active) setPreferences(value) }, () => undefined)
+      .finally(() => { if (active) setPreferencesReady(true) })
     const changes = listen('library-changed', () => setRevision(rev => rev + 1))
     const errors = listen('import-error', event => setFailure(errorText(event.payload, i18n.t('error'))))
     return () => {
@@ -49,6 +58,12 @@ export function App() {
       for (const subscription of [changes, errors]) void subscription.then(unlisten => unlisten(), () => undefined)
     }
   }, [])
+
+  useEffect(() => {
+    if (startupReady) return
+    const timeout = setTimeout(() => setStartupTimedOut(true), 1200)
+    return () => clearTimeout(timeout)
+  }, [startupReady])
 
   useEffect(() => {
     void i18n.changeLanguage(preferences.language || systemLanguage)
@@ -76,7 +91,12 @@ export function App() {
         category, page: offset, sort: page === 'recent' ? 'recent' : sort })
         .then(value => { if (active) setItems(value) }, error => {
           if (active) setListFailure(errorText(error, i18n.t('error')))
-        }).finally(() => { if (active) setLoading(false) })
+        }).finally(() => {
+          if (active) {
+            setLoading(false)
+            setFirstLibraryReady(true)
+          }
+        })
     }, query ? 175 : 0)
     return () => { active = false; clearTimeout(timeout) }
   }, [category, offset, page, query, revision, showLibrary, sort])
@@ -90,6 +110,7 @@ export function App() {
     setCategory('')
     setPage(destination)
     setFailure('')
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0
   }
 
   async function run(action: string, operation: () => Promise<void>, message?: string) {
@@ -123,9 +144,18 @@ export function App() {
 
   const featured = page === 'overview' && !query.trim() && !category && offset === 0 && items[0]
   const visible = featured ? items.slice(1) : items
-  return <div className="app-shell">
+  return <>
+    {!splashDismissed && <div className="startup-screen" role="status" data-exiting={!starting}
+      aria-hidden={!starting} onAnimationEnd={event => {
+        if (!starting && event.target === event.currentTarget) setSplashDismissed(true)
+      }}>
+      <div className="startup-logo"><img src={logo} alt="" width="72" height="72" /></div>
+      <strong>AuraWallpaper</strong>
+      <p>{t('openingApp')}</p>
+    </div>}
+    {!starting && <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand"><span><Aperture /></span><strong>AuraWallpaper</strong></div>
+      <div className="brand"><img src={logo} alt="" width="36" height="36" /><strong>AuraWallpaper</strong></div>
       <nav aria-label={t('workspace')}>
         {navigation.map(([group, links]) => <div className="nav-group" key={group}>
           <p className="nav-label">{t(group)}</p>
@@ -166,7 +196,9 @@ export function App() {
           </section>}
           <section aria-labelledby="wallpaper-results">
             <div className="section-heading">
-              <h2 id="wallpaper-results">{t('wallpapers')}</h2>
+              <div className="results-heading"><h2 id="wallpaper-results">{t('wallpapers')}</h2>
+                {loading && <span className={items.length ? 'refresh-label' : 'sr-only'} role="status">{t('loading')}</span>}
+              </div>
               <div className="button-row">
                 <select value={category} aria-label={t('category')} onChange={event => { resetOffset(); setCategory(event.target.value) }}>
                   <option value="">{t('allCategories')}</option>
@@ -181,10 +213,9 @@ export function App() {
                 </div>
               </div>
             </div>
-            {loading && <p className={items.length ? 'refresh-label' : 'sr-only'} role="status">{t('loading')}</p>}
             {listFailure && <div className="notice error button-row"><p role="alert">{listFailure}</p>
               <Button variant="outline" onClick={refreshLibrary}>{t('retry')}</Button></div>}
-            <div className="wallpaper-results" aria-busy={loading}>
+            <div aria-busy={loading}>
               {loading && !items.length ? <div className={layout === 'grid' ? 'wallpaper-grid' : 'wallpaper-list'} aria-hidden="true">
                 {[0, 1, 2, 3].map(key => <div className="wallpaper-card skeleton" key={key}><div className="preview" /><div className="card-content"><span /></div></div>)}
               </div> : !items.length ? !listFailure && <div className="empty"><Images /><h3>{t('empty')}</h3><p>{t('emptyHelp')}</p>
@@ -217,27 +248,15 @@ export function App() {
             </div>}
           </section>
         </>}
-        {page === 'settings' && <section className="tool-page">
-          <h1>{t('settings')}</h1><section className="panel settings-panel"><h2>{t('appearance')}</h2>
-          <label>{t('theme')} <select value={preferences.theme} disabled={Boolean(busy)} onChange={event => {
-            const theme = event.target.value as Preferences['theme']
-            void run('preferences', async () => { const value = { ...preferences, theme }; await desktop.savePreferences(value); setPreferences(value) })
-          }}>{(['dark', 'light', 'system'] as const).map(theme => <option key={theme} value={theme}>{t(theme)}</option>)}</select></label>
-          <label>{t('language')} <select value={preferences.language} disabled={Boolean(busy)} onChange={event => {
-            const language = event.target.value as Preferences['language']
-            void run('preferences', async () => { const value = { ...preferences, language }; await desktop.savePreferences(value); setPreferences(value) })
-          }}><option value="">{t('system')}</option><option value="en">English</option><option value="vi">Tiếng Việt</option></select></label>
-          </section><section className="panel settings-panel"><h2>{t('startup')}</h2>
-          <label>{t('autostart')}<input type="checkbox" checked={preferences.autostart} disabled={Boolean(busy)} onChange={event => {
-            const value = { ...preferences, autostart: event.target.checked }
-            void run('preferences', async () => { await desktop.savePreferences(value); setPreferences(value) })
-          }} /></label></section>
-          {busy === 'preferences' && <p role="status">{t('loading')}</p>}
-        </section>}
         {page === 'about' && <section className="tool-page"><h1>{t('about')}</h1><div className="panel about-panel">
-          <span className="app-mark"><Aperture /></span><div><h2>AuraWallpaper</h2><p>{t('version')}</p><p>{t('offline')}</p></div>
+          <img src={logo} alt="" width="54" height="54" /><div><h2>AuraWallpaper</h2><p>{t('version')}</p><p>{t('offline')}</p></div>
         </div></section>}
         <Suspense fallback={<p className="empty" role="status">{t('loading')}</p>}>
+          {page === 'settings' && <SettingsPage preferences={preferences} disabled={Boolean(busy)}
+            saving={busy === 'preferences'} save={value => void run('preferences', async () => {
+              await desktop.savePreferences(value)
+              setPreferences(value)
+            })} />}
           {page === 'performance' && <Performance />}
           {page === 'playlists' && <Playlists />}
           {(page === 'discover' || page === 'downloads') && <Discovery key={page} downloads={page === 'downloads'} />}
@@ -246,5 +265,6 @@ export function App() {
       </main>
       {notice && <p className="toast" role="status"><Check />{notice}</p>}
     </div>
-  </div>
+    </div>}
+  </>
 }

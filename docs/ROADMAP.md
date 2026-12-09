@@ -2,6 +2,9 @@
 
 - [x] Create contributor and architecture docs and lock dependencies.
 - [x] Compile the Tauri desktop shell and verify tray startup and single-instance launch.
+- [x] Refresh the desktop interface and verify library loading, retry, and responsive layouts with frontend tests and browser checks.
+- [x] Rework Playlists, Downloads, Performance, and Settings, and verify the startup logo and its timed handoff to the workspace.
+- [ ] Verify the refreshed interface in packaged WebView2 and compare library load time, detail preview latency, and memory while scrolling with the previous build.
 - [ ] Verify actual static apply and restore across Windows versions. Static import, thumbnails, history and deduplication have automated coverage.
 - [x] Verify the native WorkerW proof of concept with MPV and a generated video on Windows build 26300.
 - [x] Verify automatic Eco playback on Windows and validate Balanced, Eco and 540p output through FFmpeg.

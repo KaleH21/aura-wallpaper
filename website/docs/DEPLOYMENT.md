@@ -19,4 +19,4 @@ Enable Corepack with `ENABLE_EXPERIMENTAL_COREPACK=1` in both Preview and Produc
 
 Deploy first with `SITE_BASE=/` and the default noindex state. When the stable production domain is ready, supply its HTTPS origin as `SITE_URL` and set `SITE_INDEXABLE=true` in the Production environment, then redeploy. Preview deployments keep the default noindex state. [Vercel build configuration](https://vercel.com/docs/builds/configure-a-build)
 
-Use a reviewed, public HTTPS direct installer URL for externally hosted binaries. For local hosting, include each registered binary in build inputs and check upload limits before deployment. The current manifest contains no public installers.
+Self-hosted downloads are built from `public/downloads/<platform>/<version>/<architecture>/`. Commit the actual package files so the Vercel checkout includes them. The source includes the unsigned Windows 0.1.0 base preview. macOS and Linux show availability only when packages exist. Use a reviewed public HTTPS download URL for externally hosted installers.

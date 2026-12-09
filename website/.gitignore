@@ -6,6 +6,5 @@
 /playwright-report/
 /test-results/
 /.lighthouseci/
-/public/downloads/*.exe
 /src/data/releases.json.lock
 /src/data/releases.json.*.tmp

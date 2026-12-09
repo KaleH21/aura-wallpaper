@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Moon, Sun, Sunrise, Sunset } from 'lucide-react'
+import { Moon, Save, Sun, Sunrise, Sunset } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { desktop, errorText, type DayNightConfig, type Wallpaper } from '../services/desktop'
 
@@ -54,8 +54,9 @@ export function DayNight({ wallpapers }: { wallpapers: Wallpaper[] }) {
           {period.wallpaperId > 0 && !wallpapers.some(item => item.id === period.wallpaperId) && <option value={period.wallpaperId}>#{period.wallpaperId}</option>}
           {wallpapers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
-    </div>})}</div>
-    {failure && <p role="alert">{failure}</p>}
-    <Button disabled={saving || config.periods.some(period => period.wallpaperId === 0)} aria-busy={saving} onClick={() => void save()}>{t('save')}</Button>
+      </div>
+    })}</div>
+    {failure && <p className="notice error" role="alert">{failure}</p>}
+    <Button disabled={saving || config.periods.some(period => period.wallpaperId === 0)} aria-busy={saving} onClick={() => void save()}><Save />{t('save')}</Button>
   </section>
 }
