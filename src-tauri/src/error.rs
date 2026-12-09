@@ -18,7 +18,9 @@ pub enum Error {
     Image(#[from] image::ImageError),
     #[error("A background operation could not complete.")]
     Internal,
-    #[error("The required media tool is unavailable.")]
+    #[error("{0}.exe is missing. Run install-media.ps1 from the AuraWallpaper installation folder, then retry.")]
+    MissingMediaTool(&'static str),
+    #[error("The required system tool is unavailable.")]
     MissingTool,
     #[error("The download did not complete.")]
     Transfer,
@@ -43,6 +45,7 @@ impl Serialize for Error {
             Self::Image(_) => "IMAGE",
             Self::Internal => "INTERNAL",
             Self::MissingTool => "MISSING_TOOL",
+            Self::MissingMediaTool(_) => "MISSING_MEDIA_TOOL",
             Self::Transfer => "TRANSFER",
             Self::MediaTool => "MEDIA_TOOL",
             Self::DesktopUnavailable => "DESKTOP_UNAVAILABLE",

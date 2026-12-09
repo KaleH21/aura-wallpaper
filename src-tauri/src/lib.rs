@@ -12,6 +12,7 @@ mod samples;
 mod schedule;
 mod startup;
 mod system_events;
+mod updates;
 mod variants;
 
 use desktop::Monitor;
@@ -243,8 +244,11 @@ fn apply(app: &AppHandle, id: i64, monitor: &str, scaling: &str, record: bool) -
     if displays.is_empty() {
         return Err(Error::NotFound);
     }
-    if wallpaper.kind == "live" && scaling == "span" {
-        return Err(Error::InvalidInput);
+    if wallpaper.kind == "live" {
+        if scaling == "span" {
+            return Err(Error::InvalidInput);
+        }
+        media::tool(library.tools(), "mpv")?;
     }
     desktop::apply(&fallback, monitor, scaling)?;
     if record {
@@ -553,8 +557,12 @@ pub fn run() -> tauri::Result<()> {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             let _ = show(app);
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::InstallLock::default())
         .manage(Controls::default())
         .invoke_handler(tauri::generate_handler![
+            updates::check_update,
+            updates::install_update,
             list_wallpapers,
             favorite,
             pick_wallpapers,

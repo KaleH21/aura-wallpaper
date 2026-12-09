@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Restore missing files for the four built-in wallpapers at startup while keeping favorites and history.
+- Include a checksum-verified media setup script in the Windows base installer and report missing MPV immediately when applying an existing live wallpaper.
+
+## 0.1.2
+
+- Added signed update checks at startup and an install action in Settings for builds configured with an update feed.
+
 ## 0.1.1
 
 - Keep live wallpaper playback active when AuraWallpaper itself covers the screen. Select an Explorer WorkerW window that covers the target monitor.

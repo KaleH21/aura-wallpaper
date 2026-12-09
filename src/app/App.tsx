@@ -9,6 +9,7 @@ import { useWorkspace, type Page } from '../stores/workspace'
 import i18n, { systemLanguage } from '../i18n'
 import logo from '../../src-tauri/icons/icon.png'
 import { version } from '../../src-tauri/tauri.conf.json'
+import { useUpdates } from '../features/useUpdates'
 
 const Discovery = lazy(() => import('../features/Discovery'))
 const Playlists = lazy(() => import('../features/Playlists'))
@@ -47,6 +48,8 @@ export function App() {
   const startupReady = preferencesReady && (firstLibraryReady || !showLibrary)
   const starting = !startupReady && !startupTimedOut
   const toast = useCallback((message: string) => setNotice(message), [])
+  const notifyUpdate = useCallback((version: string) => toast(i18n.t('updateAvailable', { version })), [toast])
+  const updates = useUpdates(notifyUpdate)
 
   useEffect(() => {
     let active = true
@@ -253,7 +256,7 @@ export function App() {
           <img src={logo} alt="" width="54" height="54" /><div><h2>AuraWallpaper</h2><p>{t('version', { version })}</p><p>{t('offline')}</p></div>
         </div></section>}
         <Suspense fallback={<p className="empty" role="status">{t('loading')}</p>}>
-          {page === 'settings' && <SettingsPage preferences={preferences} disabled={Boolean(busy)}
+          {page === 'settings' && <SettingsPage preferences={preferences} disabled={Boolean(busy)} updates={updates}
             saving={busy === 'preferences'} save={value => void run('preferences', async () => {
               await desktop.savePreferences(value)
               setPreferences(value)

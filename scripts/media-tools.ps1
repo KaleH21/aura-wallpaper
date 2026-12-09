@@ -1,5 +1,12 @@
-param([string]$Destination = (Join-Path (Split-Path $PSScriptRoot -Parent) 'src-tauri/resources/tools'))
+param([string]$Destination)
 $ErrorActionPreference = 'Stop'
+if (!$Destination) {
+    $Destination = if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'aurawallpaper.exe') -PathType Leaf) {
+        Join-Path $PSScriptRoot 'tools'
+    } else {
+        Join-Path (Split-Path $PSScriptRoot -Parent) 'src-tauri/resources/tools'
+    }
+}
 $destinationPath = [IO.Path]::GetFullPath($Destination)
 $staging = Join-Path ([IO.Path]::GetTempPath()) ("aurawallpaper-" + [guid]::NewGuid())
 [void][IO.Directory]::CreateDirectory($staging)
@@ -19,9 +26,9 @@ $archives = @(
     }
 )
 try {
-    foreach ($archive in $archives) {
+    $verifiedFiles = foreach ($archive in $archives) {
         $zip = Join-Path $staging ($archive.Name + '.zip')
-        curl.exe --fail --silent --show-error --location --retry 2 --proto '=https' --proto-redir '=https' $archive.Url -o $zip
+        curl.exe --fail --silent --show-error --location --retry 2 --connect-timeout 15 --max-time 600 --proto '=https' --proto-redir '=https' $archive.Url -o $zip
         if ($LASTEXITCODE) { throw "Could not download $($archive.Name)" }
         if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $archive.Sha256) {
             throw "Checksum mismatch for $($archive.Name)."
@@ -31,12 +38,14 @@ try {
         foreach ($name in $archive.Programs) {
             $file = @(Get-ChildItem -LiteralPath $expanded -File -Recurse -Filter $name)
             if ($file.Count -ne 1) { throw "Archive does not uniquely contain $name" }
-            Copy-Item -LiteralPath $file[0].FullName -Destination $destinationPath
+            $file[0].FullName
         }
         if ($archive.Name -eq 'mpv') {
-            Get-ChildItem -LiteralPath $expanded -File -Recurse -Filter '*.dll' | Copy-Item -Destination $destinationPath
+            Get-ChildItem -LiteralPath $expanded -File -Recurse -Filter '*.dll' | ForEach-Object FullName
         }
     }
+    Copy-Item -LiteralPath $verifiedFiles -Destination $destinationPath
+    Write-Output "Media tools installed in $destinationPath. Reopen AuraWallpaper to import or play a video."
 } finally {
     $verified = [IO.Path]::GetFullPath($staging)
     if ((Split-Path $verified -Parent) -eq [IO.Path]::GetTempPath().TrimEnd('\') -and

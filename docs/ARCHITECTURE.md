@@ -16,4 +16,8 @@ Balanced and Eco resolve a bounded playback source before creating MPV. One back
 
 Windows integration must be verified on a real desktop session before release. See [Tauri](https://v2.tauri.app/), [MPV](https://mpv.io/manual/stable/), [FFmpeg](https://ffmpeg.org/documentation.html), and [Win32](https://learn.microsoft.com/en-us/windows/win32/).
 
+The Windows base installer includes an explicit, user-run media setup script. It downloads checksum-pinned upstream tools into the same executable-relative directory used by the optional media bundle. Static wallpaper generation and application remain offline.
+
 The [website](../website/docs/ARCHITECTURE.md) is an independent Astro SSG project in this repository. The Desktop and website builds own separate dependency and test scopes. Website release metadata is verified at build time.
+
+Signed release builds check for updates through Rust and Tauri Updater after the management window opens. The same commands handle manual checks and confirmed installation. Update packages travel over HTTPS and must carry a signature bound to the announced version. The static GitHub Releases manifest lets the website and update feed deploy independently.

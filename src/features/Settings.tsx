@@ -1,15 +1,18 @@
 import { Languages, Laptop, Moon, Power, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Preferences } from '../services/desktop'
+import { Button } from '../components/ui/button'
+import type { useUpdates } from './useUpdates'
 
 const themes = [['light', Sun], ['dark', Moon], ['system', Laptop]] as const
 const languages = ['', 'en', 'vi'] as const
 
-export default function Settings({ preferences, disabled, saving, save }: {
+export default function Settings({ preferences, disabled, saving, save, updates }: {
   preferences: Preferences
   disabled: boolean
   saving: boolean
   save: (value: Preferences) => void
+  updates: ReturnType<typeof useUpdates>
 }) {
   const { t } = useTranslation()
   return <section className="tool-page">
@@ -45,5 +48,22 @@ export default function Settings({ preferences, disabled, saving, save }: {
       </label>
     </div>
     {saving && <p className="muted" role="status">{t('savingSettings')}</p>}
+    <section className="panel settings-appearance" aria-labelledby="updates-title">
+      <h2 id="updates-title">{t('updates')}</h2>
+      <div className="button-row">
+        <Button variant="outline" disabled={Boolean(updates.busy) || updates.result?.status === 'disabled'}
+          onClick={() => void updates.check()}>{t('checkUpdates')}</Button>
+        {updates.result?.status === 'available' && <Button disabled={Boolean(updates.busy)}
+          onClick={() => void updates.install()}>{t('installUpdate')}</Button>}
+      </div>
+      <p className="muted" role="status">
+        {updates.busy === 'check' ? t('checkingUpdates')
+          : updates.busy === 'install' ? t('installingUpdate')
+          : updates.failed ? t('updateFailed')
+          : updates.result?.status === 'available' ? t('updateAvailable', { version: updates.result.version })
+          : updates.result?.status === 'current' ? t('updateCurrent')
+          : updates.result?.status === 'disabled' ? t('updateDisabled') : ''}
+      </p>
+    </section>
   </section>
 }

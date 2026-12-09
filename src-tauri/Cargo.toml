@@ -1,6 +1,6 @@
 [package]
 name = "aurawallpaper"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 description = "Local-first desktop wallpaper manager"
 
@@ -17,6 +17,7 @@ rusqlite = { version = "0.37", features = ["bundled"] }
 sha2 = "0.10"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp"] }
 rfd = { version = "0.15", default-features = false }
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls"] }
 
 [target.'cfg(windows)'.dependencies]
 winreg = '0.56'

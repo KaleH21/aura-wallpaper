@@ -23,18 +23,25 @@ pub struct MediaInfo {
     pub codec: Option<String>,
 }
 
-pub fn tool(directory: &Path, name: &str) -> Result<PathBuf> {
+pub fn tool(directory: &Path, name: &'static str) -> Result<PathBuf> {
     let path = directory.join(format!("{name}.exe"));
-    path.is_file().then_some(path).ok_or(Error::MissingTool)
+    path.is_file()
+        .then_some(path)
+        .ok_or(Error::MissingMediaTool(name))
 }
 
-fn run(directory: &Path, name: &str, args: &[OsString], timeout: Duration) -> Result<Vec<u8>> {
+fn run(
+    directory: &Path,
+    name: &'static str,
+    args: &[OsString],
+    timeout: Duration,
+) -> Result<Vec<u8>> {
     run_media(directory, name, args, timeout, false, None)
 }
 
 fn run_media(
     directory: &Path,
-    name: &str,
+    name: &'static str,
     args: &[OsString],
     timeout: Duration,
     background: bool,

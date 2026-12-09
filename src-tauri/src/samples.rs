@@ -47,10 +47,11 @@ const PALETTES: &[Palette] = &[
 ];
 
 pub fn seed(library: &Library, directory: &Path) -> Result<()> {
-    if library.setting("samples_v1")?.is_some() {
-        return Ok(());
-    }
+    let seeded = library.setting("samples_v1")?.is_some();
     for palette in PALETTES {
+        if seeded && !library.sample_needs_repair(palette.name)? {
+            continue;
+        }
         let image = RgbImage::from_fn(1600, 900, |x, y| {
             let u = f64::from(x) / 1600.;
             let v = f64::from(y) / 900.;
@@ -86,6 +87,52 @@ pub fn seed(library: &Library, directory: &Path) -> Result<()> {
         let _ = std::fs::remove_file(path);
         result?;
     }
-    library.put_setting("samples_v1", "1")?;
+    if !seeded {
+        library.put_setting("samples_v1", "1")?;
+    }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repairs_missing_sample_files_without_losing_favorites() -> Result<()> {
+        let root =
+            std::env::temp_dir().join(format!("aurawallpaper-samples-{}", std::process::id()));
+        let library = Library::open(root.clone(), root.join("tools"))?;
+
+        let result = (|| -> Result<()> {
+            seed(&library, &root)?;
+            let items = library.list("", "all", "", 0, "name")?;
+            assert_eq!(items.len(), PALETTES.len());
+            let damaged = &items[0];
+            library.favorite(damaged.id, true)?;
+            std::fs::remove_file(&damaged.file_path)?;
+            std::fs::remove_file(&damaged.thumbnail_path)?;
+            std::fs::remove_file(library.fallback(damaged.id)?)?;
+
+            seed(&library, &root)?;
+            let restored = library.get(damaged.id)?;
+            assert!(restored.favorite);
+            assert!(restored.file_path.is_file());
+            assert_eq!(
+                image::image_dimensions(&restored.thumbnail_path)?,
+                (640, 360)
+            );
+            assert_eq!(
+                image::image_dimensions(library.fallback(damaged.id)?)?,
+                (1600, 900)
+            );
+            assert_eq!(
+                library.list("", "all", "", 0, "name")?.len(),
+                PALETTES.len()
+            );
+            Ok(())
+        })();
+        drop(library);
+        let _ = std::fs::remove_dir_all(root);
+        result
+    }
 }

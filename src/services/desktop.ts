@@ -41,9 +41,14 @@ export type Provider = { id: string; name: string; url: string }
 export type DayNightConfig = { enabled: boolean; periods: { minute: number; wallpaperId: number }[] }
 export type Playlist = { id: number; name: string; shuffle: boolean; repeat: boolean; intervalSeconds: number; enabled: boolean; items: number[] }
 export type LibraryQuery = { query: string; filter: string; category: string; page: number; sort: string }
+export type UpdateStatus =
+  | { status: 'disabled' | 'current' }
+  | { status: 'available'; version: string }
 
 export const imageUrl = (item: Wallpaper) => convertFileSrc(item.thumbnailPath)
 export const desktop = {
+  checkUpdate: () => invoke<UpdateStatus>('check_update'),
+  installUpdate: (version: string) => invoke<void>('install_update', { version }),
   list: (query: LibraryQuery) => invoke<Wallpaper[]>('list_wallpapers', query),
   favorite: (id: number, enabled: boolean) => invoke<void>('favorite', { id, enabled }),
   import: () => invoke<Wallpaper[]>('pick_wallpapers'),

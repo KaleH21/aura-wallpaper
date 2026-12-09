@@ -193,6 +193,31 @@ impl Library {
         Ok(())
     }
 
+    pub fn sample_needs_repair(&self, name: &str) -> Result<bool> {
+        let sample: Option<(String, String, String)> = self
+            .connection()?
+            .query_row(
+                "SELECT file_path,thumbnail_path,file_hash FROM wallpapers
+                 WHERE name=?1 AND author='AuraWallpaper' AND license='CC0-1.0'",
+                [name],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .optional()?;
+        Ok(sample.is_some_and(|(original, thumb, hash)| {
+            let original = Path::new(&original);
+            let thumb = Path::new(&thumb);
+            !original.starts_with(self.root.join("media"))
+                || !thumb.starts_with(self.root.join("thumbs"))
+                || !original.is_file()
+                || !thumb.is_file()
+                || !self
+                    .root
+                    .join("variants")
+                    .join(format!("{hash}.jpg"))
+                    .is_file()
+        }))
+    }
+
     pub fn import(&self, path: &Path) -> Result<Wallpaper> {
         let name = path
             .file_stem()
@@ -248,22 +273,37 @@ impl Library {
                 |row| row.get(0),
             )
             .optional()?;
+        let existing = if existing.is_none() && sample_category.is_some() {
+            db.query_row(
+                "SELECT id FROM wallpapers WHERE name=?1 AND author='AuraWallpaper' AND license='CC0-1.0'",
+                [name],
+                |row| row.get(0),
+            )
+            .optional()?
+        } else {
+            existing
+        };
         drop(db);
         if let Some(id) = existing {
-            return self.get(id);
+            if sample_category.is_none() || !self.sample_needs_repair(name)? {
+                return self.get(id);
+            }
         }
         let original = self.root.join("media").join(format!("{hash}.{extension}"));
         let thumb = self.root.join("thumbs").join(format!("{hash}.jpg"));
         let target = self.root.join("variants").join(format!("{hash}.jpg"));
+        let [write_original, write_thumb, write_target] =
+            [&original, &thumb, &target].map(|path| existing.is_none() || !path.is_file());
         let result = (|| -> Result<i64> {
-            use std::io::{Seek, SeekFrom};
-            source.seek(SeekFrom::Start(0))?;
-            let mut out = fs::File::create(&original)?;
-            let copied = std::io::copy(&mut source.take(size + 1), &mut out)?;
-            out.flush()?;
-            drop(out);
-            if copied != size {
-                return Err(Error::InvalidMedia);
+            if write_original {
+                use std::io::{Seek, SeekFrom};
+                source.seek(SeekFrom::Start(0))?;
+                let mut out = fs::File::create(&original)?;
+                let copied = std::io::copy(&mut source.take(size + 1), &mut out)?;
+                out.flush()?;
+                if copied != size {
+                    return Err(Error::InvalidMedia);
+                }
             }
             let info = if kind == "static" {
                 let mut reader = ImageReader::open(&original)?.with_guessed_format()?;
@@ -272,9 +312,15 @@ impl Library {
                 limits.max_image_height = Some(16384);
                 limits.max_alloc = Some(256 * 1024 * 1024);
                 reader.limits(limits);
-                let image = reader.decode()?;
-                image.thumbnail(640, 380).into_rgb8().save(&thumb)?;
-                image.into_rgb8().save(&target)?;
+                if write_thumb || write_target {
+                    let image = reader.decode()?;
+                    if write_thumb {
+                        image.thumbnail(640, 380).into_rgb8().save(&thumb)?;
+                    }
+                    if write_target {
+                        image.into_rgb8().save(&target)?;
+                    }
+                }
                 MediaInfo {
                     width: image_width(&target)?,
                     height: image_height(&target)?,
@@ -292,6 +338,22 @@ impl Library {
                 (None, None)
             };
             let db = self.connection()?;
+            if let Some(id) = existing {
+                db.execute(
+                    "UPDATE wallpapers SET file_path=?1,thumbnail_path=?2,width=?3,height=?4,
+                     file_size=?5,file_hash=?6 WHERE id=?7",
+                    params![
+                        original.to_string_lossy(),
+                        thumb.to_string_lossy(),
+                        info.width,
+                        info.height,
+                        size,
+                        hash,
+                        id
+                    ],
+                )?;
+                return Ok(id);
+            }
             db.execute("INSERT INTO wallpapers(name,type,file_path,thumbnail_path,width,height,file_size,file_hash,
                  category_id,author,license,fps,duration,codec)
                 VALUES(?1,?2,?3,?4,?5,?6,?7,?8,(SELECT id FROM categories WHERE slug=?9),?10,?11,?12,?13,?14)",
@@ -300,8 +362,14 @@ impl Library {
             Ok(db.last_insert_rowid())
         })();
         if result.is_err() {
-            for path in [&original, &thumb, &target] {
-                let _ = fs::remove_file(path);
+            for (path, written) in [
+                (&original, write_original),
+                (&thumb, write_thumb),
+                (&target, write_target),
+            ] {
+                if written {
+                    let _ = fs::remove_file(path);
+                }
             }
         }
         self.get(result?)
