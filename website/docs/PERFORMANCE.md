@@ -1,0 +1,7 @@
+# Website performance
+
+Lab targets are Lighthouse Mobile performance, accessibility and best practices of at least 95, with SEO 100 where feasible. Target field metrics are LCP at most 2.5 s, INP at most 200 ms, and CLS at most 0.1. These are targets.
+
+The nine full-size WebP wallpaper sources total 296,404 bytes. Individual sizes range from 8,098 to 98,994 bytes. The three 1200×630 WebP social cards total 40,220 bytes. These are source asset sizes. The page uses generated responsive AVIF and WebP variants and loads gallery images lazily. The compressed CSS and JS budget checker runs on the generated homepage.
+
+Production bundle, browser transfer sizes and Lighthouse data are pending package installation. No field metrics have been collected. The measured Desktop preview scenarios are documented separately in the root PERFORMANCE report.

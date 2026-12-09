@@ -1,0 +1,46 @@
+---
+import '../styles/global.css'
+import Header from '../components/layout/Header.astro'
+import Footer from '../components/layout/Footer.astro'
+import SEO from '../components/seo/SEO.astro'
+import { asset, localPath, product, type Locale } from '../config/site'
+import type { Page } from '../i18n/marketing'
+
+interface Props {
+  locale: Locale
+  path?: string
+  active?: Page
+  title: string
+  description: string
+  noindex?: boolean
+  type?: 'article' | 'website'
+  image?: string
+  imageAlt?: string
+  schema?: object[]
+}
+
+const { locale, path = '', title, description, active, noindex = false, type, image, imageAlt, schema = [] } = Astro.props
+const canonical = localPath(locale, path)
+const url = Astro.site ? new URL(canonical, Astro.site).href : undefined
+const name = `${title} | ${product}`
+const structuredData = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name, description, inLanguage: locale, url },
+  ...schema,
+]
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href={asset('icon.png')} />
+    <script is:inline src={asset('theme.js')}></script>
+    <SEO title={name} description={description} locale={locale} canonical={noindex ? undefined : canonical} alternateLanguages={noindex ? undefined : { en: localPath('en', path), vi: localPath('vi', path) }} type={type} image={image} imageAlt={imageAlt} noindex={noindex} structuredData={structuredData} />
+  </head>
+  <body>
+    <a class="skip button primary" href="#main">{locale === 'vi' ? 'Đến nội dung chính' : 'Skip to main content'}</a>
+    <Header locale={locale} path={path} active={active} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer locale={locale} path={path} />
+  </body>
+</html>

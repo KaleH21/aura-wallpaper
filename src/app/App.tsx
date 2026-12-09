@@ -1,0 +1,250 @@
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { listen } from '@tauri-apps/api/event'
+import { Activity, Aperture, Check, ChevronLeft, ChevronRight, Compass, Download, Film, Grid2X2, Heart, History, House,
+  Image, Images, Info, List, ListMusic, Monitor, Plus, Search, Settings, Sparkles } from 'lucide-react'
+import { Button } from '../components/ui/button'
+import { desktop, errorText, imageUrl, type Preferences, type Wallpaper } from '../services/desktop'
+import { useWorkspace, type Page } from '../stores/workspace'
+import i18n, { systemLanguage } from '../i18n'
+
+const Discovery = lazy(() => import('../features/Discovery'))
+const Playlists = lazy(() => import('../features/Playlists'))
+const Performance = lazy(() => import('../features/Performance'))
+const WallpaperDetails = lazy(() => import('../features/WallpaperDetails'))
+const navigation = [
+  ['workspace', [['overview', House], ['discover', Compass], ['downloads', Download]]],
+  ['collections', [['library', Images], ['live', Film], ['static', Image], ['favorites', Heart], ['recent', History], ['playlists', ListMusic]]],
+  ['system', [['performance', Activity], ['settings', Settings], ['about', Info]]],
+] as const
+const categories = ['anime', 'nature', 'landscape', 'minimalist', 'abstract', 'space', 'cyberpunk', 'gaming',
+  'pixel-art', 'architecture', 'animals', 'dark', 'fantasy', 'seasonal']
+const PAGE_SIZE = 48
+
+export function App() {
+  const { t } = useTranslation()
+  const { page, query, layout, setPage, setQuery, setLayout } = useWorkspace()
+  const [items, setItems] = useState<Wallpaper[]>([])
+  const [selected, setSelected] = useState<Wallpaper>()
+  const [notice, setNotice] = useState('')
+  const [failure, setFailure] = useState('')
+  const [busy, setBusy] = useState<string>()
+  const [loading, setLoading] = useState(true)
+  const [listFailure, setListFailure] = useState('')
+  const [revision, setRevision] = useState(0)
+  const [offset, setOffset] = useState(0)
+  const [category, setCategory] = useState('')
+  const [sort, setSort] = useState('newest')
+  const [preferences, setPreferences] = useState<Preferences>({ theme: 'dark', language: '', autostart: false })
+  const showLibrary = !['performance', 'settings', 'about', 'playlists', 'discover', 'downloads'].includes(page)
+  const toast = useCallback((message: string) => setNotice(message), [])
+
+  useEffect(() => {
+    let active = true
+    void desktop.preferences().then(value => { if (active) setPreferences(value) }, () => undefined)
+    const changes = listen('library-changed', () => setRevision(rev => rev + 1))
+    const errors = listen('import-error', event => setFailure(errorText(event.payload, i18n.t('error'))))
+    return () => {
+      active = false
+      for (const subscription of [changes, errors]) void subscription.then(unlisten => unlisten(), () => undefined)
+    }
+  }, [])
+
+  useEffect(() => {
+    void i18n.changeLanguage(preferences.language || systemLanguage)
+    document.documentElement.lang = preferences.language || systemLanguage
+    const dark = matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => { document.documentElement.dataset.theme = preferences.theme === 'system' ? (dark.matches ? 'dark' : 'light') : preferences.theme }
+    apply()
+    dark.addEventListener('change', apply)
+    return () => dark.removeEventListener('change', apply)
+  }, [preferences])
+
+  useEffect(() => {
+    if (!notice) return
+    const timeout = setTimeout(() => setNotice(''), 2800)
+    return () => clearTimeout(timeout)
+  }, [notice])
+
+  useEffect(() => {
+    if (!showLibrary) return
+    let active = true
+    const timeout = setTimeout(() => {
+      setLoading(true)
+      setListFailure('')
+      void desktop.list({ query: query.trim(), filter: ['overview', 'library'].includes(page) ? 'all' : page,
+        category, page: offset, sort: page === 'recent' ? 'recent' : sort })
+        .then(value => { if (active) setItems(value) }, error => {
+          if (active) setListFailure(errorText(error, i18n.t('error')))
+        }).finally(() => { if (active) setLoading(false) })
+    }, query ? 175 : 0)
+    return () => { active = false; clearTimeout(timeout) }
+  }, [category, offset, page, query, revision, showLibrary, sort])
+
+  function navigate(destination: Page) {
+    if (destination === page) return
+    setItems([])
+    setLoading(true)
+    setListFailure('')
+    setOffset(0)
+    setCategory('')
+    setPage(destination)
+    setFailure('')
+  }
+
+  async function run(action: string, operation: () => Promise<void>, message?: string) {
+    if (busy) return
+    setBusy(action)
+    setFailure('')
+    try { await operation(); if (message) toast(message) }
+    catch (error) { setFailure(errorText(error, t('error'))) }
+    finally { setBusy(undefined) }
+  }
+
+  function refreshLibrary() {
+    setListFailure('')
+    setLoading(true)
+    setRevision(value => value + 1)
+  }
+
+  function importWallpapers() {
+    void run('import', async () => { await desktop.import(); refreshLibrary() })
+  }
+
+  function applyWallpaper(item: Wallpaper) {
+    void run(`apply-${item.id}`, () => desktop.apply(item.id, '', 'fill'), t('success'))
+  }
+
+  function resetOffset() {
+    setListFailure('')
+    setLoading(true)
+    setOffset(0)
+  }
+
+  const featured = page === 'overview' && !query.trim() && !category && offset === 0 && items[0]
+  const visible = featured ? items.slice(1) : items
+  return <div className="app-shell">
+    <aside className="sidebar">
+      <div className="brand"><span><Aperture /></span><strong>AuraWallpaper</strong></div>
+      <nav aria-label={t('workspace')}>
+        {navigation.map(([group, links]) => <div className="nav-group" key={group}>
+          <p className="nav-label">{t(group)}</p>
+          {links.map(([item, Icon]) => <button key={item} type="button" onClick={() => navigate(item)} title={t(item)}
+            aria-current={item === page ? 'page' : undefined}><Icon /><span>{t(item)}</span></button>)}
+        </div>)}
+      </nav>
+      <div className="sidebar-footer"><span className="indicator" />{t('local')}</div>
+    </aside>
+    <div className="workspace">
+      <header className="toolbar">
+        <label className="search"><Search /><input type="search" value={query} placeholder={t('search')} aria-label={t('search')}
+          onChange={event => { if (!showLibrary) navigate('library'); resetOffset(); setQuery(event.target.value) }} /></label>
+        <Button disabled={Boolean(busy)} aria-busy={busy === 'import'} onClick={importWallpapers}>
+          <Plus data-icon="inline-start" />{t('import')}
+        </Button>
+      </header>
+      <main>
+        {failure && <p className="notice error" role="alert">{failure}</p>}
+        {showLibrary && <>
+          <header className="page-heading"><h1>{t(page)}</h1>
+            {page === 'overview' && <Button variant="outline" disabled={Boolean(busy)} aria-busy={busy === 'restore'}
+              onClick={() => void run('restore', () => desktop.restore(''), t('restored'))}>
+              <History data-icon="inline-start" />{t('restore')}</Button>}
+          </header>
+          {featured && <section className="hero">
+            <img src={imageUrl(featured)} alt="" />
+            <div className="hero-content">
+              <p className="eyebrow"><Sparkles /> {t('featured')}</p>
+              <h2>{featured.name}</h2>
+              <p>{featured.width} × {featured.height} · {t(featured.kind)}</p>
+              <div className="button-row">
+                <Button disabled={Boolean(busy)} aria-busy={busy === `apply-${featured.id}`} onClick={() => applyWallpaper(featured)}>
+                  <Monitor data-icon="inline-start" />{t('apply')}</Button>
+                <Button variant="outline" onClick={() => setSelected(featured)}>{t('details')}</Button>
+              </div>
+            </div>
+          </section>}
+          <section aria-labelledby="wallpaper-results">
+            <div className="section-heading">
+              <h2 id="wallpaper-results">{t('wallpapers')}</h2>
+              <div className="button-row">
+                <select value={category} aria-label={t('category')} onChange={event => { resetOffset(); setCategory(event.target.value) }}>
+                  <option value="">{t('allCategories')}</option>
+                  {categories.map(value => <option key={value} value={value}>{t(value === 'dark' ? 'dark-category' : value)}</option>)}
+                </select>
+                {page !== 'recent' && <select value={sort} aria-label={t('sort')} onChange={event => { resetOffset(); setSort(event.target.value) }}>
+                  <option value="newest">{t('newest')}</option><option value="name">{t('name')}</option>
+                </select>}
+                <div className="segmented" role="group" aria-label={t('view')}>
+                  <Button size="icon" variant="ghost" title={t('grid')} aria-label={t('grid')} aria-pressed={layout === 'grid'} onClick={() => setLayout('grid')}><Grid2X2 /></Button>
+                  <Button size="icon" variant="ghost" title={t('list')} aria-label={t('list')} aria-pressed={layout === 'list'} onClick={() => setLayout('list')}><List /></Button>
+                </div>
+              </div>
+            </div>
+            {loading && <p className={items.length ? 'refresh-label' : 'sr-only'} role="status">{t('loading')}</p>}
+            {listFailure && <div className="notice error button-row"><p role="alert">{listFailure}</p>
+              <Button variant="outline" onClick={refreshLibrary}>{t('retry')}</Button></div>}
+            <div aria-busy={loading}>
+            {loading && !items.length ? <div className={layout === 'grid' ? 'wallpaper-grid' : 'wallpaper-list'} aria-hidden="true">
+              {[0, 1, 2, 3].map(key => <div className="wallpaper-card skeleton" key={key}><div className="preview" /><div className="card-content"><span /></div></div>)}
+            </div> : !items.length ? !listFailure && <div className="empty"><Images /><h3>{t('empty')}</h3><p>{t('emptyHelp')}</p>
+              {query || category ? <Button variant="outline" onClick={() => { resetOffset(); setQuery(''); setCategory('') }}>{t('clearFilters')}</Button>
+                : <Button variant="outline" disabled={Boolean(busy)} onClick={importWallpapers}>{t('import')}</Button>}
+            </div> : <div className={layout === 'grid' ? 'wallpaper-grid' : 'wallpaper-list'}>
+                {visible.map(item => <article className="wallpaper-card" key={item.id}>
+                  <button type="button" className="preview" onClick={() => setSelected(item)} aria-label={`${t('details')} · ${item.name}`}>
+                    <img alt="" src={imageUrl(item)} loading="lazy" decoding="async" /><span>{item.kind === 'live' ? <Film /> : <Image />}{t(item.kind)}</span>
+                  </button>
+                  <div className="card-content">
+                    <div><h3>{item.name}</h3><p>{item.width} × {item.height}{item.category ? ` · ${t(item.category === 'dark' ? 'dark-category' : item.category)}` : ''}</p></div>
+                    <Button size="icon" variant="ghost" aria-label={`${t('favorite')} · ${item.name}`} aria-pressed={item.favorite}
+                      title={t('favorite')} disabled={Boolean(busy)} aria-busy={busy === `favorite-${item.id}`}
+                      onClick={() => void run(`favorite-${item.id}`, async () => {
+                        await desktop.favorite(item.id, !item.favorite); refreshLibrary()
+                      })}><Heart fill={item.favorite ? 'currentColor' : 'none'} /></Button>
+                    <Button size="icon" variant="ghost" aria-label={`${t('apply')} · ${item.name}`} title={t('apply')}
+                      disabled={Boolean(busy)} aria-busy={busy === `apply-${item.id}`} onClick={() => applyWallpaper(item)}><Monitor /></Button>
+                  </div>
+                </article>)}
+              </div>}
+            </div>
+            {(offset > 0 || items.length === PAGE_SIZE) && <div className="button-row pagination">
+              <Button size="icon" variant="outline" aria-label={t('previous')} disabled={loading || offset === 0}
+                onClick={() => { setListFailure(''); setLoading(true); setOffset(value => value - 1) }}><ChevronLeft /></Button>
+              <span>{offset + 1}</span>
+              <Button size="icon" variant="outline" aria-label={t('next')} disabled={loading || Boolean(listFailure) || items.length < PAGE_SIZE}
+                onClick={() => { setLoading(true); setOffset(value => value + 1) }}><ChevronRight /></Button>
+            </div>}
+          </section>
+        </>}
+        {page === 'settings' && <section className="tool-page">
+          <h1>{t('settings')}</h1><section className="panel settings-panel"><h2>{t('appearance')}</h2>
+          <label>{t('theme')} <select value={preferences.theme} disabled={Boolean(busy)} onChange={event => {
+            const theme = event.target.value as Preferences['theme']
+            void run('preferences', async () => { const value = { ...preferences, theme }; await desktop.savePreferences(value); setPreferences(value) })
+          }}>{(['dark', 'light', 'system'] as const).map(theme => <option key={theme} value={theme}>{t(theme)}</option>)}</select></label>
+          <label>{t('language')} <select value={preferences.language} disabled={Boolean(busy)} onChange={event => {
+            const language = event.target.value as Preferences['language']
+            void run('preferences', async () => { const value = { ...preferences, language }; await desktop.savePreferences(value); setPreferences(value) })
+          }}><option value="">{t('system')}</option><option value="en">English</option><option value="vi">Tiếng Việt</option></select></label>
+          </section><section className="panel settings-panel"><h2>{t('startup')}</h2>
+          <label>{t('autostart')}<input type="checkbox" checked={preferences.autostart} disabled={Boolean(busy)} onChange={event => {
+            const value = { ...preferences, autostart: event.target.checked }
+            void run('preferences', async () => { await desktop.savePreferences(value); setPreferences(value) })
+          }} /></label></section>
+          {busy === 'preferences' && <p role="status">{t('loading')}</p>}
+        </section>}
+        {page === 'about' && <section className="tool-page"><h1>{t('about')}</h1><div className="panel about-panel">
+          <span className="app-mark"><Aperture /></span><div><h2>AuraWallpaper</h2><p>{t('version')}</p><p>{t('offline')}</p></div>
+        </div></section>}
+        <Suspense fallback={<p className="empty" role="status">{t('loading')}</p>}>
+          {page === 'performance' && <Performance />}
+          {page === 'playlists' && <Playlists />}
+          {(page === 'discover' || page === 'downloads') && <Discovery key={page} downloads={page === 'downloads'} />}
+          {selected && <WallpaperDetails item={selected} close={() => setSelected(undefined)} />}
+        </Suspense>
+      </main>
+      {notice && <p className="toast" role="status"><Check />{notice}</p>}
+    </div>
+  </div>
+}

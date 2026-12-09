@@ -1,0 +1,42 @@
+---
+import type { Locale } from '../../config/site'
+import Icon from '../ui/Icon.astro'
+
+const { locale } = Astro.props as { locale: Locale }
+const vi = locale === 'vi'
+const scenarios = vi ? [
+  ['Desktop hiển thị', 'Phát', 'Hình nền động có thể phát trên các màn hình đã chọn khi chính sách hiện tại cho phép. Khi màn hình hiển thị trở lại, lõi sẽ đánh giá lại và có thể tiếp tục phát.'],
+  ['Ứng dụng toàn màn hình', 'Tạm dừng hoặc giải phóng', 'Khi cửa sổ trước che màn hình, trình phát tạm dừng. Eco giải phóng ngay, còn Balanced giải phóng sau 15 giây bị che liên tục.'],
+  ['Game Mode', 'Giải phóng trình phát', 'Bật thủ công trong Hiệu năng hoặc khay hệ thống. Tắt để trở về chính sách phát theo cấu hình.'],
+  ['Dùng pin với Eco', 'Giải phóng trình phát', 'Chuyển sang Eco để áp dụng chính sách tiết kiệm khi dùng pin. Cấu hình khác tiếp tục tuân theo các điều kiện phát thông thường.'],
+] : [
+  ['Desktop visible', 'Play', 'Live wallpaper can play on the selected displays when current policy allows it. When the desktop is visible again, the core reevaluates playback and can resume.'],
+  ['Fullscreen coverage', 'Pause or release', 'A foreground window covering the display pauses the player. Eco releases it immediately, and Balanced releases it after 15 seconds of sustained coverage.'],
+  ['Game Mode', 'Release the player', 'Toggle Game Mode manually from Performance or the tray. Turn it off to return to normal playback policy.'],
+  ['On battery with Eco', 'Release the player', 'Choose Eco to release the live player on battery. Other profiles continue to follow their usual playback conditions.'],
+]
+const nodes = vi ? ['Giao diện Tauri', 'Lõi Rust', 'Trình phát MPV'] : ['Tauri interface', 'Rust core', 'MPV player']
+---
+<div class="engine">
+  <div class="pipeline panel">
+    {nodes.map((node, index) => <div><Icon name={['monitor', 'chip', 'film'][index] ?? 'chip'} /><span>{node}</span></div>)}
+  </div>
+  <div class="states">
+    {scenarios.map(([title, outcome, description], index) =>
+      <details class="panel state" open={index === 0}>
+        <summary>{title}<span class="status">{outcome}</span></summary>
+        <p>{description}</p>
+      </details>
+    )}
+  </div>
+</div>
+<style>
+.engine { display: grid; gap: 1rem; }
+.pipeline { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem; align-items: center; background: var(--surface); }
+.pipeline div { display: grid; gap: .4rem; justify-items: center; align-content: center; text-align: center; min-height: 5.25rem; padding: .3rem; color: var(--accent); background: var(--raised); border: 1px solid var(--border); border-radius: 8px; font-size: .92rem; }
+.states { display: grid; gap: .55rem; }
+.state { padding: .75rem 1rem; }
+.state summary { min-height: 2.45rem; align-content: center; font-weight: 650; }
+.state .status { margin-inline-start: .65rem; }
+.state p { margin-block-end: .6rem; }
+</style>

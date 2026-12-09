@@ -1,0 +1,157 @@
+---
+import { Picture } from 'astro:assets'
+import { asset, desktopVersion, localPath, type Locale } from '../../config/site'
+import { features, home, pages } from '../../i18n/marketing'
+import { screenshot, wallpapers } from '../../data/media'
+import { featuredRelease } from '../../data/releases'
+import Icon from '../ui/Icon.astro'
+import ProductTour from '../showcase/ProductTour.astro'
+import Gallery from '../showcase/Gallery.astro'
+import Engine from '../performance/Engine.astro'
+import FAQ from './FAQ.astro'
+const { locale } = Astro.props as { locale: Locale }
+const t = home[locale]
+const vi = locale === 'vi'
+const backdrop = wallpapers[0]
+const capture = screenshot('wallpaper-library')
+const stepIcons = ['download', 'monitor', 'image', 'check', 'settings']
+---
+<section class="hero">
+  <div class="hero-inner wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">{t.platform}</p>
+      <h1>{t.heading[0]} <span class="accent">{t.heading[1]}</span></h1>
+      <p class="hero-intro">{t.intro}</p>
+      <div class="actions">
+        <a class="button primary" href={localPath(locale, 'download')}><Icon name="download" size={19} />{t.download}</a>
+        <a class="button" href={localPath(locale, 'features')}>{t.explore}</a>
+      </div>
+      <p class="hero-meta"><Icon name="monitor" size={17} /> Windows 10 / 11 x64 <span aria-hidden="true">·</span>
+        {featuredRelease ? `v${featuredRelease.version}` : (vi ? `Bản thử nghiệm ${desktopVersion}` : `${desktopVersion} preview`)}</p>
+    </div>
+    <figure class:list={['hero-visual', { 'with-capture': capture }]}>
+      <Picture class="hero-art" src={backdrop.image} formats={['avif', 'webp']} widths={[480, 760, 1200]} sizes="(max-width: 860px) 90vw, 54vw" alt={backdrop.alt[locale]} loading="eager" fetchpriority="high" />
+      {capture && <Picture class="hero-capture" src={capture} formats={['avif', 'webp']} widths={[560, 860, 1260]} sizes="(max-width: 860px) 82vw, 49vw" alt={vi ? 'Thư viện AuraWallpaper trên Windows' : 'AuraWallpaper library running on Windows'} loading="eager" />}
+      <figcaption>
+        <img src={asset('icon.png')} alt="" width="31" height="31" />
+        <span><strong>{capture ? 'AuraWallpaper' : backdrop.name}</strong><small>{capture ? t.capability : (vi ? 'Hình nền mẫu của AuraWallpaper' : 'AuraWallpaper sample wallpaper')}</small></span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-title"><h2>{t.highlights}</h2><p>{t.highlightIntro}</p></div>
+    <div class="bento">
+      {features.slice(0, 6).map((feature, index) => (
+        <a class:list={['panel', 'feature', { wide: index < 2 }]} href={localPath(locale, `docs/${feature.slug}`)} data-reveal>
+          <div class="feature-icon"><Icon name={feature.icon} /></div>
+          <h3>{feature.title[locale]}</h3>
+          <p>{feature.copy[locale]}</p>
+          {index === 0 && <Picture src={wallpapers[1].image} formats={['avif', 'webp']} widths={[400, 720]} sizes="(max-width: 650px) 90vw, 45vw" loading="lazy" alt="" />}
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+<section class="section showcase" id="showcase">
+  <div class="wrap">
+    <div class="section-title"><h2>{t.showcase}</h2><p>{t.showcaseIntro}</p></div>
+    <ProductTour locale={locale} />
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="section-title"><h2>{t.gallery}</h2><p>{t.galleryIntro}</p></div>
+    <Gallery locale={locale} />
+  </div>
+</section>
+<section class="section" id="performance">
+  <div class="wrap performance-grid">
+    <div class="section-title"><h2>{t.performance}</h2><p>{t.performanceIntro}</p><a class="button" href={localPath(locale, 'performance')}>{pages.performance[locale][0]}</a></div>
+    <Engine locale={locale} />
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="section-title"><h2>{t.how}</h2></div>
+    <ol class="steps">
+      {t.steps.map((step, index) => (
+        <li><Icon name={stepIcons[index] ?? 'check'} /><span>{step}</span></li>
+      ))}
+    </ol>
+    <a class="text-link" href={localPath(locale, 'docs/getting-started')}>{t.docs}</a>
+  </div>
+</section>
+<section class="section local">
+  <div class="wrap local-inner">
+    <div class="privacy-icon"><Icon name="shield" size={48} /></div>
+    <div class="section-title"><h2>{t.local}</h2><p>{t.localIntro}</p><a class="text-link" href={localPath(locale, 'privacy')}>{pages.privacy[locale][0]}</a></div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap faq-grid">
+    <div class="section-title"><h2>{pages.faq[locale][0]}</h2><a class="text-link" href={localPath(locale, 'faq')}>{vi ? 'Xem mọi câu hỏi' : 'See all questions'}</a></div>
+    <FAQ locale={locale} limit={5} />
+  </div>
+</section>
+<section class="section final">
+  <div class="wrap">
+    <div class="section-title"><h2>{t.final}</h2><p>{t.finalIntro}</p></div>
+    <div class="actions"><a class="button primary" href={localPath(locale, 'download')}><Icon name="download" size={19} />{t.download}</a><a class="button" href={localPath(locale, 'docs')}>{t.docs}</a></div>
+  </div>
+</section>
+<script>
+  if (
+    'IntersectionObserver' in window &&
+    !CSS.supports('animation-timeline', 'view()') &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.add('entered')
+        observer.unobserve(entry.target)
+      }
+    }, { threshold: 0.2 })
+    document.querySelectorAll('[data-reveal]').forEach((item) => observer.observe(item))
+    window.addEventListener('pagehide', () => observer.disconnect(), { once: true })
+  }
+</script>
+<style>
+.hero { padding: clamp(2.5rem, 7vw, 6.5rem) 0 clamp(3.2rem, 7vw, 6rem); overflow: hidden; }
+.hero-inner { display: grid; grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr); align-items: center; gap: clamp(1.5rem,4vw,4.5rem); }
+.hero h1 { margin-top: .6rem; }
+.hero h1 span { display: block; }
+.hero-intro { margin: 1.25rem 0 1.55rem; max-width: 49ch; font-size: clamp(1.04rem,1.6vw,1.22rem); }
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: 1.15rem; font-size: .92rem; }
+.hero-visual { margin: 0; position: relative; min-height: clamp(19rem, 35vw, 35rem); padding: 1.15rem; display: grid; align-content: end; isolation: isolate; overflow: hidden; border: 1px solid var(--border); border-radius: 15px; box-shadow: var(--shadow); background: #26233e; }
+.hero-visual :global(.hero-art) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hero-visual::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg,#100e23d0,transparent 41%); }
+.hero-visual :global(.hero-capture) { width: min(100%, 68rem); height: auto; margin: 0 auto 1rem; border: 1px solid #8e79ca77; border-radius: 8px; box-shadow: 0 14px 30px #09081070; }
+.hero-visual figcaption { display: flex; align-items: center; gap: .65rem; color: #f3f2f8; }
+.hero-visual small { display: block; color: #ddd7ee; font-size: .9rem; }
+.bento { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .8rem; }
+.feature { position: relative; min-height: 12.55rem; isolation: isolate; overflow: hidden; transition: border-color var(--duration); }
+.feature:hover { border-color: var(--accent); }
+.feature.entered { animation: rise .4s var(--ease) both; }
+.feature h3 { margin-top: .85rem; }
+.feature-icon,.privacy-icon { display: grid; place-items: center; width: 2.45rem; height: 2.45rem; color: var(--accent); background: var(--secondary); border: 1px solid var(--border); border-radius: 8px; }
+.feature.wide { grid-column: span 2; min-height: 15rem; }
+.feature:first-child { color: #f3f2f8; background: #161e34; }
+.feature:first-child p { color: #e2e0eb; max-width: 38ch; }
+.feature:first-child :global(img) { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; z-index: -2; }
+.feature:first-child::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#12152aed,#12152a5c); }
+.showcase,.local { background: var(--surface); }
+.performance-grid,.faq-grid { display: grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap: clamp(1rem,4vw,3rem); }
+.performance-grid .button,.faq-grid .text-link,.local .text-link { display: inline-flex; margin-top: 1rem; }
+.steps { display:grid; grid-template-columns:repeat(5,1fr); gap:.7rem; margin-bottom:1.3rem; }
+.steps li { padding:.9rem; display:grid; gap:.65rem; border-top:1px solid var(--border); }
+.steps svg { color:var(--accent); }
+.local-inner { display: flex; flex-wrap: wrap; align-items: start; gap: 1.25rem; }
+.local-inner .section-title { margin: 0; }
+.privacy-icon { width: 4.6rem; height: 4.6rem; }
+.final { background: radial-gradient(ellipse at 85% 85%,var(--secondary),transparent 72%); }
+@media (max-width: 54rem) { .hero-inner,.performance-grid,.faq-grid { grid-template-columns: 1fr; } .bento { grid-template-columns: repeat(2,minmax(0,1fr)); } .steps { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 34rem) { .bento,.steps { grid-template-columns: 1fr; } .feature.wide { grid-column: auto; } .feature { min-height: auto; } }
+</style>

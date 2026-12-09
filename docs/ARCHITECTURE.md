@@ -1,0 +1,13 @@
+# Architecture
+
+AuraWallpaper targets Windows 10 and 11 x64. Tauri hosts the React management window and the persistent tray. Rust owns SQLite, input validation, file storage, Windows integration and media processes. The UI uses typed IPC and a narrowly scoped asset protocol for local thumbnails. SQLite stores metadata under the application data directory.
+
+Static wallpaper uses IDesktopWallpaper. A live session owns a native child surface and MPV process. Probe Explorer topology before embedding, and apply a static frame if the topology or decoder fails. Keep optional network work isolated from startup. Pause policies are separate from a user's chosen wallpaper so that a temporary interruption can be reversed.
+
+A small native window receives power, session and display changes while the main window is closed. The Rust event loop owns MPV hosts and releases them when the desktop is unavailable. Foreground coverage and player liveness are sampled while live playback is configured.
+
+Balanced and Eco resolve a bounded playback source before creating MPV. One background encoder creates and caches missing variants. The static wallpaper remains visible during preparation. A short MPV IPC probe checks the selected decoder and reduces the target when MPV uses software decoding. The engine cancels automatic encoding when there is no active request for the variant.
+
+Windows integration must be verified on a real desktop session before release. See [Tauri](https://v2.tauri.app/), [MPV](https://mpv.io/manual/stable/), [FFmpeg](https://ffmpeg.org/documentation.html), and [Win32](https://learn.microsoft.com/en-us/windows/win32/).
+
+The [website](../website/docs/ARCHITECTURE.md) is an independent Astro SSG project in this repository. The Desktop and website builds own separate dependency and test scopes. Website release metadata is verified at build time.

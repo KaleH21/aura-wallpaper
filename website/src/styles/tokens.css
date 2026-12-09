@@ -1,0 +1,31 @@
+@layer theme {
+  :root {
+    color-scheme: light dark;
+    --background: light-dark(#f5f4fa, #101117);
+    --surface: light-dark(#eeedf6, #15161e);
+    --raised: light-dark(#fff, #191b25);
+    --border: light-dark(#d9d5e8, #2a2c3a);
+    --foreground: light-dark(#1a1725, #f3f2f8);
+    --muted: light-dark(#5e576d, #b1afc0);
+    --accent: light-dark(#6041af, #b3a0ff);
+    --on-accent: light-dark(#fff, #1e153d);
+    --secondary: light-dark(#e8dffb, #26233e);
+    --success: light-dark(#24654f, #84c9ad);
+    --warning: light-dark(#775100, #efd390);
+    --error: light-dark(#a72549, #e97f91);
+    --radius: 12px;
+    --shadow: 0 28px 80px light-dark(#2c1d661e, #09081066);
+    --spacing: clamp(3.75rem, 8vw, 7.5rem);
+    --gutter: clamp(1rem, 4vw, 3.5rem);
+    --font: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+    --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+    --duration: 200ms;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+}

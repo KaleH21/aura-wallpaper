@@ -1,0 +1,39 @@
+---
+import { asset, type Locale } from '../../config/site'
+const { locale } = Astro.props as { locale: Locale }
+---
+<dialog class="media-dialog" aria-label={locale === 'vi' ? 'Ảnh phóng lớn' : 'Enlarged image'}>
+  <form method="dialog"><button class="button" autofocus>{locale === 'vi' ? 'Đóng' : 'Close'}</button></form>
+  <img src={asset('icon.png')} alt="" width="1200" height="675" hidden />
+</dialog>
+<script>
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('.media-dialog')) {
+    const group = dialog.parentElement
+    const image = dialog.querySelector('img')
+    if (!image) continue
+    let opener: HTMLAnchorElement | undefined
+    group?.addEventListener('click', (event) => {
+      if (!(event instanceof MouseEvent) || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-lightbox]') : null
+      if (!link || !dialog.showModal) return
+      event.preventDefault()
+      opener = link
+      image.src = link.href
+      image.alt = link.dataset.alt || ''
+      image.hidden = false
+      dialog.showModal()
+    })
+    dialog.addEventListener('close', () => {
+      image.hidden = true
+      opener?.focus()
+      opener = undefined
+    })
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close() })
+  }
+</script>
+<style>
+  dialog { margin: auto; max-width: min(92vw, 84rem); max-height: 94vh; color: var(--foreground); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; }
+  dialog::backdrop { background: #0a0912ce; }
+  form { display: flex; justify-content: end; margin-bottom: .65rem; }
+  img { height: auto; max-height: 77vh; width: auto; object-fit: contain; }
+</style>

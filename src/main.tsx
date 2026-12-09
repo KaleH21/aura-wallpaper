@@ -1,0 +1,7 @@
+import { createRoot } from 'react-dom/client'
+import './i18n'
+import './style.css'
+import { App } from './app/App'
+
+const root = document.getElementById('root')
+if (root) createRoot(root).render(<App />)

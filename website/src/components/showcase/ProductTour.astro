@@ -1,0 +1,85 @@
+---
+import { Picture } from 'astro:assets'
+import { localPath, type Locale } from '../../config/site'
+import { features, statusLabels } from '../../i18n/marketing'
+import { screenshot } from '../../data/media'
+import Icon from '../ui/Icon.astro'
+import MediaDialog from './MediaDialog.astro'
+
+const { locale } = Astro.props as { locale: Locale }
+const slugs = ['wallpaper-library', 'live-wallpaper', 'performance-settings', 'static-wallpaper', 'game-mode', 'playlists', 'multi-monitor']
+const entries = slugs.flatMap((slug) => features.filter((feature) => feature.slug === slug))
+---
+<product-tour>
+  <div class="tour-controls" hidden aria-label={locale === 'vi' ? 'Tính năng trình diễn' : 'Product showcase'}>
+    {entries.map((feature, index) => <button type="button" id={`tour-tab-${index}`} aria-controls={`tour-panel-${index}`} class="button">{feature.title[locale]}</button>)}
+  </div>
+  {entries.map((feature, index) => {
+    const capture = screenshot(feature.slug)
+    return (
+      <section class="panel tour-panel" id={`tour-panel-${index}`}>
+        <div class="tour-copy">
+          <div class="icon"><Icon name={feature.icon} /></div>
+          <p class="status">{statusLabels[feature.status][locale]}</p>
+          <h3>{feature.title[locale]}</h3>
+          <p>{feature.copy[locale]}</p>
+          <a class="text-link" href={localPath(locale, `docs/${feature.slug}`)}>{locale === 'vi' ? 'Xem hướng dẫn' : 'Read the guide'}</a>
+        </div>
+        {capture && <a href={capture.src} data-lightbox data-alt={feature.title[locale]} aria-label={locale === 'vi' ? 'Phóng to ảnh giao diện' : 'Enlarge application screenshot'}>
+          <Picture src={capture} formats={['avif', 'webp']} widths={[540, 900]} sizes="(max-width: 900px) 86vw, 55vw" loading="lazy" alt={feature.title[locale]} />
+        </a>}
+      </section>
+    )
+  })}
+  <MediaDialog locale={locale} />
+</product-tour>
+<script>
+  class ProductTour extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>('.tour-controls')
+      if (!controls) return
+      const tabs = [...controls.querySelectorAll('button')]
+      const sections = [...this.querySelectorAll<HTMLElement>('.tour-panel')]
+      const select = (selected: number) => {
+        for (const [index, tab] of tabs.entries()) {
+          tab.setAttribute('aria-selected', String(index === selected))
+          tab.tabIndex = index === selected ? 0 : -1
+          const section = sections[index]
+          if (section) section.hidden = index !== selected
+        }
+      }
+      for (const [index, tab] of tabs.entries()) {
+        tab.setAttribute('role', 'tab')
+        tab.addEventListener('click', () => select(index))
+        tab.addEventListener('keydown', (event) => {
+          const targets: Record<string, number> = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }
+          const target = targets[event.key]
+          if (target === undefined) return
+          event.preventDefault()
+          select(target)
+          tabs[target]?.focus()
+        })
+      }
+      for (const [index, section] of sections.entries()) {
+        section.setAttribute('role', 'tabpanel')
+        section.setAttribute('aria-labelledby', `tour-tab-${index}`)
+      }
+      controls.setAttribute('role', 'tablist')
+      controls.hidden = false
+      select(0)
+    }
+  }
+  customElements.define('product-tour', ProductTour)
+</script>
+<style>
+  product-tour { display: grid; gap: .8rem; }
+  .tour-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .tour-controls [aria-selected='true'] { color: var(--accent); border-color: var(--accent); }
+  .tour-panel { min-height: 16rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem; }
+  .tour-copy { flex: 1 1 14rem; }
+  .tour-copy h3 { margin-top: .35rem; }
+  .tour-copy .text-link { display: inline-block; margin-top: .8rem; }
+  .tour-panel > a { flex: 2 1 23rem; }
+  .tour-panel img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .icon { color: var(--accent); }
+</style>

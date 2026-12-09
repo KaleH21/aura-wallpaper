@@ -1,0 +1,85 @@
+name: AuraWallpaper website
+on:
+  pull_request:
+    paths: ['website/**', '.github/workflows/website.yml']
+  push:
+    branches: [main]
+    paths: ['website/**', '.github/workflows/website.yml']
+  workflow_dispatch:
+    inputs:
+      deploy_pages:
+        description: Publish to the configured GitHub Pages environment
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.WEBSITE_SITE_URL || 'https://aura-ci.invalid' }}
+      SITE_BASE: ${{ vars.WEBSITE_SITE_BASE || '/aura-ci/' }}
+      SITE_INDEXABLE: 'true'
+      PUBLIC_GITHUB_URL: ${{ vars.WEBSITE_PUBLIC_GITHUB_URL }}
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: website/package.json
+      - name: Verify deployment configuration
+        if: inputs.deploy_pages
+        env:
+          CONFIGURED_SITE: ${{ vars.WEBSITE_SITE_URL }}
+          CONFIGURED_BASE: ${{ vars.WEBSITE_SITE_BASE }}
+        run: test -n "$CONFIGURED_SITE" && test -n "$CONFIGURED_BASE"
+      - name: Install packages
+        run: |
+          if test -f pnpm-lock.yaml; then
+            pnpm install --frozen-lockfile
+          else
+            pnpm install --no-frozen-lockfile
+          fi
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm links
+      - run: pnpm exec playwright install --with-deps
+      - run: pnpm test
+      - run: pnpm lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aura-website-audits
+          path: |
+            website/.lighthouseci/report
+            website/playwright-report
+            website/test-results
+          if-no-files-found: ignore
+          include-hidden-files: true
+      - uses: actions/upload-pages-artifact@v3
+        if: inputs.deploy_pages
+        with:
+          path: website/dist
+
+  deploy:
+    needs: website
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

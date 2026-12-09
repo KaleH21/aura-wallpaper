@@ -1,0 +1,76 @@
+---
+import { asset, githubUrl, localPath, type Locale } from '../../config/site'
+import { navigation, pages, type Page } from '../../i18n/marketing'
+
+const { locale, path, active } = Astro.props as { locale: Locale; path: string; active?: Page }
+const vi = locale === 'vi'
+const other = vi ? 'en' : 'vi'
+const github = githubUrl()
+const groups = navigation.map((item) => ({ href: localPath(locale, item), label: pages[item][locale][0], current: item === active }))
+---
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href={localPath(locale)} aria-label="AuraWallpaper">
+      <img src={asset('icon.png')} width="30" height="30" alt="" />
+      <span>Aura<span class="brand-light">Wallpaper</span></span>
+    </a>
+    <nav class="desktop-nav" aria-label={vi ? 'Điều hướng chính' : 'Main navigation'}>
+      {groups.map(({ href, label, current }) => <a href={href} aria-current={current ? 'page' : undefined}>{label}</a>)}
+      {github && <a href={github}>GitHub</a>}
+    </nav>
+    <div class="header-tools">
+      <a class="locale" href={localPath(other, path)} lang={other} hreflang={other} aria-label={vi ? 'English' : 'Tiếng Việt'}>{other.toUpperCase()}</a>
+      <select class="control theme-select" data-theme-picker aria-label={vi ? 'Giao diện' : 'Theme'} hidden>
+        <option value="system">{vi ? 'Hệ thống' : 'System'}</option>
+        <option value="dark">{vi ? 'Tối' : 'Dark'}</option>
+        <option value="light">{vi ? 'Sáng' : 'Light'}</option>
+      </select>
+      <a class="button primary header-cta" href={localPath(locale, 'download')}>{pages.download[locale][0]}</a>
+      <details class="mobile-nav">
+        <summary class="button">{vi ? 'Menu' : 'Menu'}</summary>
+        <nav aria-label={vi ? 'Điều hướng chính' : 'Main navigation'}>
+          {groups.map(({ href, label, current }) => <a href={href} aria-current={current ? 'page' : undefined}>{label}</a>)}
+          <a href={localPath(locale, 'download')}>{pages.download[locale][0]}</a>
+          {github && <a href={github}>GitHub</a>}
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<script>
+  const root = document.documentElement
+  const picker = document.querySelector<HTMLSelectElement>('[data-theme-picker]')
+  if (picker) {
+    picker.value = root.dataset.theme || 'system'
+    picker.hidden = false
+    picker.addEventListener('change', () => {
+      const mode = picker.value
+      if (mode === 'light' || mode === 'dark') root.dataset.theme = mode
+      else delete root.dataset.theme
+      try { localStorage.setItem('aura-theme', mode) } catch { /* Keep the current page preference. */ }
+    })
+  }
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-nav')
+  menu?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !menu.open) return
+    menu.open = false
+    menu.querySelector('summary')?.focus()
+  })
+</script>
+<style>
+.site-header { background: var(--background); position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; min-height: 4.35rem; align-items: center; gap: 1.2rem; justify-content: space-between; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.1rem; font-weight: 720; letter-spacing: -.034em; white-space: nowrap; }
+.brand-light { font-weight: 500; }
+.desktop-nav, .header-tools { display: flex; align-items: center; gap: clamp(.6rem, 1.5vw, 1.35rem); }
+.desktop-nav a, .locale, .mobile-nav a { font-size: .95rem; font-weight: 600; color: var(--muted); }
+.desktop-nav a:hover, .locale:hover, a[aria-current] { color: var(--accent); }
+.theme-select { font-size: .88rem; padding-inline: .4rem; }
+.locale { display: grid; min-height: 2.75rem; min-width: 2rem; place-items: center; }
+.mobile-nav { display: none; }
+.mobile-nav summary { list-style: none; }
+.mobile-nav nav { position: absolute; top: 100%; inset-inline: 0; padding: .5rem var(--gutter); display: grid; background: var(--surface); border-bottom: 1px solid var(--border); }
+.mobile-nav nav a { padding: .65rem 0; }
+@media (max-width: 65rem) { .desktop-nav { display: none; } .mobile-nav { display: block; } }
+@media (max-width: 34rem) { .header-cta { display: none; } .header-inner { gap: .25rem; } .header-tools { gap: .3rem; } .brand { font-size: 1rem; } .brand img { width: 25px; height: 25px; } }
+</style>

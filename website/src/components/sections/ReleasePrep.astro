@@ -1,0 +1,88 @@
+---
+import type { Locale } from '../../config/site'
+const { locale } = Astro.props as { locale: Locale }
+const vi = locale === 'vi'
+---
+<p class="muted">{vi ? 'Chọn EXE để tính SHA-256 và tải tệp metadata. Trình duyệt xử lý tệp trên thiết bị của bạn. Dùng quy trình phát hành trong README để thêm tệp và metadata vào bản build.' : 'Select an EXE to calculate its SHA-256 and export metadata. Your browser reads the file on your device. Use the release workflow in the project README to add the installer and metadata to the build.'}</p>
+<form id="release-prep" class="panel stack"
+  data-error={vi ? 'Không đọc được bộ cài. Kiểm tra kiến trúc, định dạng EXE và nguồn tệp.' : 'Could not read this installer. Check its architecture, EXE format, and source.'}
+  data-ready={vi ? 'Metadata đã được tạo.' : 'Release metadata is ready.'}
+  data-pending={vi ? 'Đang tính SHA-256…' : 'Calculating SHA-256…'}>
+  <label class="field">{vi ? 'Bộ cài Windows (.exe)' : 'Windows installer (.exe)'}<input name="installer" type="file" accept=".exe,application/vnd.microsoft.portable-executable" required /></label>
+  <div class="tiles">
+    <label class="field">{vi ? 'Phiên bản' : 'Version'}<input name="version" required placeholder="1.2.3" pattern="[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.\-]+)?" /></label>
+    <label class="field">{vi ? 'Ngày phát hành' : 'Release date'}<input name="date" type="date" required /></label>
+    <label class="field">{vi ? 'Kênh' : 'Channel'}<select name="channel"><option value="preview">{vi ? 'Thử nghiệm' : 'Preview'}</option><option value="stable">{vi ? 'Ổn định' : 'Stable'}</option></select></label>
+    <label class="field">{vi ? 'Kiến trúc' : 'Architecture'}<select name="architecture"><option>x64</option><option>arm64</option><option>x86</option></select></label>
+    <label class="field">{vi ? 'Loại bộ cài' : 'Installer type'}<select name="type"><option value="nsis">NSIS</option><option value="exe">EXE</option></select></label>
+  </div>
+  <label class="field">{vi ? 'Liên kết HTTPS đến EXE (tùy chọn)' : 'HTTPS EXE URL (optional)'}<input type="url" name="url" placeholder="https://" /></label>
+  <label class="field">Release notes (English)<textarea name="en" required maxlength="4000"></textarea></label>
+  <label class="field">Ghi chú phát hành (Tiếng Việt)<textarea name="vi" required maxlength="4000"></textarea></label>
+  <label><input type="checkbox" name="signed" /> {vi ? 'Tôi đã xác minh chữ ký Authenticode' : 'I verified the Authenticode signature'}</label>
+  <div class="actions"><button type="submit" class="button primary" disabled>{vi ? 'Xuất metadata JSON' : 'Export JSON metadata'}</button></div>
+  <p role="status"></p>
+  <noscript><p>{vi ? 'Dùng lệnh release:add trong README để chuẩn bị bản phát hành.' : 'Use the release:add command in the README to prepare a release.'}</p></noscript>
+</form>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#release-prep')
+  const submit = form?.querySelector<HTMLButtonElement>('button')
+  const status = form?.querySelector<HTMLElement>('[role=status]')
+  const architectures: Record<string, number> = { x64: 0x8664, arm64: 0xaa64, x86: 0x14c }
+  if (form && submit && status && crypto.subtle) {
+    submit.disabled = false
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      submit.disabled = true
+      status.textContent = form.dataset.pending || ''
+      try {
+        const data = new FormData(form)
+        const read = (key: string) => String(data.get(key) || '').trim()
+        const file = data.get('installer')
+        const architecture = read('architecture')
+        const suppliedUrl = read('url')
+        const url = suppliedUrl ? new URL(suppliedUrl) : undefined
+        if (url && (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !url.hostname.includes('.') || !/\.exe$/i.test(url.pathname))) throw new Error()
+        const version = read('version')
+        if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[a-zA-Z-][\da-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][\da-zA-Z-]*))*)?$/.test(version) || (read('channel') === 'stable' && version.includes('-')) || !read('en') || !read('vi')) throw new Error()
+        if (!(file instanceof File) || file.size < 128 || !/^[A-Za-z0-9][A-Za-z0-9._-]*\.exe$/i.test(file.name) || file.name.includes('..')) throw new Error()
+        const dos = new DataView(await file.slice(0, 64).arrayBuffer())
+        const offset = dos.getUint32(60, true)
+        if (dos.getUint16(0, true) !== 0x5a4d || offset < 64 || offset + 24 > file.size) throw new Error()
+        const pe = new DataView(await file.slice(offset, offset + 24).arrayBuffer())
+        const flags = pe.getUint16(22, true)
+        const machine = pe.getUint16(4, true)
+        if (pe.getUint32(0, true) !== 0x4550 || !Object.values(architectures).includes(machine) || !(flags & 2) || (flags & 0x2000)) throw new Error()
+        if (read('type') === 'nsis') {
+          const header = await file.slice(0, 1024 * 1024).arrayBuffer()
+          const bytes = new Uint8Array(header)
+          const marker = [0xef, 0xbe, 0xad, 0xde, ...new TextEncoder().encode('NullsoftInst')]
+          if (bytes.findIndex((byte, index) => index > offset + 24 && byte === 0xef && marker.every((value, shift) => bytes[index + shift] === value)) < 0) throw new Error()
+        } else if (machine !== architectures[architecture]) throw new Error()
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))
+        const release = {
+          version, publishedAt: read('date'), channel: read('channel'), architecture, platform: 'windows',
+          installerType: read('type'), downloadUrl: url?.href ?? `/downloads/${file.name}`, fileSize: file.size,
+          sha256: Array.from(hash, (byte) => byte.toString(16).padStart(2, '0')).join(''),
+          releaseNotes: { en: read('en'), vi: read('vi') }, signed: data.has('signed'),
+        }
+        const exportUrl = URL.createObjectURL(new Blob([JSON.stringify(release, null, 2) + '\n'], { type: 'application/json' }))
+        const link = document.createElement('a')
+        link.href = exportUrl
+        link.download = `aurawallpaper-${version}-${architecture}.json`
+        link.click()
+        window.setTimeout(() => URL.revokeObjectURL(exportUrl), 1000)
+        status.textContent = form.dataset.ready || ''
+      } catch {
+        status.textContent = form.dataset.error || ''
+      } finally {
+        submit.disabled = false
+      }
+    })
+  }
+</script>
+<style>
+  form { margin-top: 1.2rem; max-width: 65rem; }
+  .tiles { grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+  p { max-width: 72ch; }
+</style>

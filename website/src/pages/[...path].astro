@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths } from 'astro'
+import type { CollectionEntry } from 'astro:content'
+import StaticPage from '../components/sections/StaticPage.astro'
+import DocsSearch from '../components/documentation/DocsSearch.astro'
+import EditorialLayout from '../layouts/EditorialLayout.astro'
+import { locales, type Locale } from '../config/site'
+import { pages, type Page } from '../i18n/marketing'
+import { articles, guides } from '../data/editorial'
+
+type Entry = CollectionEntry<'docs'> | CollectionEntry<'blog'>
+type Routed = { locale: Locale; page: Page; entry?: undefined } | { locale: Locale; entry: Entry; page?: undefined }
+
+export const getStaticPaths = (async () => {
+  const routes: { params: { path: string | undefined }; props: Routed }[] = []
+  for (const locale of locales) {
+    const route = (path: string) => [locale === 'vi' ? 'vi' : '', path].filter(Boolean).join('/') || undefined
+    for (const page of Object.keys(pages) as Page[]) {
+      routes.push({ params: { path: route(page === 'home' ? '' : page) }, props: { locale, page } })
+    }
+    for (const entry of [...await guides(locale), ...await articles(locale)]) {
+      routes.push({ params: { path: route(`${entry.collection}/${entry.data.slug}`) }, props: { locale, entry } })
+    }
+  }
+  return routes
+}) satisfies GetStaticPaths
+const props = Astro.props as Routed
+---
+{props.entry ? <EditorialLayout entry={props.entry} /> :
+  <StaticPage locale={props.locale} page={props.page}>
+    {props.page === 'docs' && <DocsSearch locale={props.locale} slot="search" />}
+  </StaticPage>
+}

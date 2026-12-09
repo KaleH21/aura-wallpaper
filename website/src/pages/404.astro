@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { localPath } from '../config/site'
+---
+<BaseLayout locale="en" title="Page not found" description="This AuraWallpaper page could not be found." noindex>
+  <section class="wrap section">
+    <div class="section-title"><h1>Page not found</h1><p>Find the page you need from the homepage or browse the guides.</p><p lang="vi">Không tìm thấy trang. Bạn có thể quay về trang chủ hoặc mở tài liệu.</p></div>
+    <div class="actions"><a class="button primary" href={localPath('en')}>Homepage</a><a class="button" href={localPath('en', 'docs')}>Documentation</a><a class="button" lang="vi" href={localPath('vi')}>Trang chủ tiếng Việt</a></div>
+  </section>
+</BaseLayout>

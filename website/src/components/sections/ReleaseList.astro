@@ -1,0 +1,47 @@
+---
+import { localPath, type Locale } from '../../config/site'
+import { featuredRelease, releases, releaseHref, type Release } from '../../data/releases'
+import Icon from '../ui/Icon.astro'
+
+const { locale } = Astro.props as { locale: Locale }
+const vi = locale === 'vi'
+const items = featuredRelease ? [featuredRelease, ...releases.filter((item) => item !== featuredRelease)] : []
+const size = (release: Release) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(release.fileSize / 1048576)} MiB`
+---
+{items.length === 0 ? (
+  <section class="panel release-empty">
+    <span class="status">{vi ? 'Chưa phát hành công khai' : 'Public release pending'}</span>
+    <h2>{vi ? 'Bộ cài đang được chuẩn bị.' : 'The installer is being prepared.'}</h2>
+    <p>{vi ? 'Bản thử nghiệm 0.1.0 đã được đóng gói để kiểm thử nội bộ. Bộ cài công khai và mã SHA-256 sẽ xuất hiện tại đây khi được duyệt.' : 'Version 0.1.0 was packaged for internal testing. An approved public installer and its SHA-256 checksum will appear here.'}</p>
+  </section>
+) : (
+  <div class="stack">
+    {items.map((release, index) => (
+      <section class="panel release">
+        <span class="status">
+          {index === 0 ? (vi ? 'Bản đề xuất' : 'Recommended release') : (vi ? 'Phiên bản khác' : 'Other version')} · {release.channel === 'stable' ? (vi ? 'Ổn định' : 'Stable') : (vi ? 'Thử nghiệm' : 'Preview')}
+        </span>
+        <h2>AuraWallpaper {release.version}</h2>
+        <p>Windows {release.architecture} · {release.installerType.toUpperCase()} · {size(release)} · <time datetime={release.publishedAt}>{release.publishedAt}</time></p>
+        <p class="notes">{release.releaseNotes[locale]}</p>
+        {!release.signed && <p class="unsigned">{vi ? 'Bộ cài chưa được ký. Windows SmartScreen có thể hiển thị cảnh báo. Hãy xác minh nguồn và mã SHA-256 trước khi chạy.' : 'This installer is unsigned. Windows SmartScreen may show a warning. Verify the source and SHA-256 before running it.'}</p>}
+        <div class="actions"><a class="button primary" href={releaseHref(release)} download={release.downloadUrl.startsWith('/') || undefined}><Icon name="download" size={18} />{vi ? 'Tải bộ cài EXE' : 'Download EXE'}</a></div>
+        <details><summary>SHA-256</summary><code>{release.sha256}</code></details>
+      </section>
+    ))}
+  </div>
+)}
+<nav class="actions release-links" aria-label={vi ? 'Trợ giúp cài đặt' : 'Installation help'}>
+  <a class="button" href={localPath(locale, 'docs/installation')}>{vi ? 'Hướng dẫn cài đặt' : 'Installation guide'}</a>
+  <a class="button" href={localPath(locale, 'docs/system-requirements')}>{vi ? 'Yêu cầu hệ thống' : 'System requirements'}</a>
+  <a class="button" href={localPath(locale, 'docs/troubleshooting')}>{vi ? 'Khắc phục sự cố' : 'Troubleshooting'}</a>
+</nav>
+<style>
+  .release-empty { max-width: 60rem; padding-block: clamp(1.5rem,4vw,3rem); background: linear-gradient(125deg,var(--raised),var(--secondary)); }
+  h2 { margin-top: .55rem; }
+  p { max-width: 72ch; }
+  .release .actions,.release details,.release-links { margin-top: 1.1rem; }
+  .notes { white-space: pre-line; }
+  .unsigned { color: var(--warning); }
+  code { overflow-wrap: anywhere; }
+</style>

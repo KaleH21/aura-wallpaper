@@ -1,0 +1,113 @@
+---
+import { render, type CollectionEntry } from 'astro:content'
+import BaseLayout from './BaseLayout.astro'
+import DocsSearch from '../components/documentation/DocsSearch.astro'
+import { asset, localPath } from '../config/site'
+import { guides } from '../data/editorial'
+import { pages, statusLabels } from '../i18n/marketing'
+import { screenshot } from '../data/media'
+import { Picture } from 'astro:assets'
+
+const { entry } = Astro.props as { entry: CollectionEntry<'docs'> | CollectionEntry<'blog'> }
+const { data } = entry
+const doc = entry.collection === 'docs' ? entry : undefined
+const locale = data.locale
+const vi = locale === 'vi'
+const category = entry.collection
+const path = `${category}/${data.slug}`
+const { Content, headings } = await render(entry)
+const entries = doc ? await guides(locale) : []
+const index = entries.findIndex((item) => item.data.slug === data.slug)
+const adjacent = index < 0 ? [] : [entries[index - 1], entries[index + 1]]
+const labels = vi ? ['Bắt đầu', 'Hình nền', 'Hiệu năng', 'Quản lý'] : ['Start here', 'Wallpapers', 'Performance', 'Management']
+const url = (route: string) => Astro.site ? new URL(route, Astro.site).href : route
+const capture = doc && screenshot(data.slug)
+const schema = [{
+  '@context': 'https://schema.org', '@type': doc ? 'Article' : 'BlogPosting', headline: data.title,
+  description: data.description, inLanguage: locale, dateModified: data.updated, mainEntityOfPage: url(localPath(locale, path)),
+}, {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'AuraWallpaper', item: url(localPath(locale)) },
+    { '@type': 'ListItem', position: 2, name: pages[category][locale][0], item: url(localPath(locale, category)) },
+    { '@type': 'ListItem', position: 3, name: data.title, item: url(localPath(locale, path)) },
+  ],
+}]
+---
+<BaseLayout locale={locale} path={path} active={category} title={data.title} description={data.description} schema={schema} type="article" image={asset(`social/${category}.webp`)}>
+  <div class:list={['wrap', 'editorial', { 'has-sidebar': doc }]}>
+    {doc && (
+      <aside class="sidebar">
+        <DocsSearch locale={locale} />
+        <nav aria-label={pages.docs[locale][0]}>
+          {(['start', 'wallpaper', 'performance', 'manage'] as const).map((group, groupIndex) => (
+            <div><p>{labels[groupIndex]}</p>
+              <ul>{entries.filter(({ data }) => data.group === group).map(({ data }) => <li><a href={localPath(locale, `docs/${data.slug}`)} aria-current={path === `docs/${data.slug}` ? 'page' : undefined}>{data.title}</a></li>)}</ul>
+            </div>
+          ))}
+        </nav>
+      </aside>
+    )}
+    <div class="editorial-main">
+      <nav class="breadcrumb" aria-label={vi ? 'Đường dẫn trang' : 'Breadcrumb'}>
+        <a href={localPath(locale)}>AuraWallpaper</a><span aria-hidden="true">/</span>
+        <a href={localPath(locale, category)}>{pages[category][locale][0]}</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{data.title}</span>
+      </nav>
+      <article data-pagefind-body={doc ? '' : undefined}>
+        <h1 data-pagefind-meta={doc ? 'title' : undefined}>{data.title}</h1>
+        <p class="intro">{data.description}</p>
+        <p class="details"><time datetime={data.updated}>{vi ? 'Cập nhật' : 'Updated'} {data.updated}</time>{doc && <span> · v{doc.data.version} · {statusLabels[doc.data.status][locale]}</span>}</p>
+        {headings.length > 0 && (
+          <nav class="panel toc" aria-label={vi ? 'Mục lục' : 'On this page'} data-pagefind-ignore>
+            <strong>{vi ? 'Mục lục' : 'On this page'}</strong>
+            <ul>{headings.filter((heading) => heading.depth === 2).map((heading) => <li><a class="text-link" href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
+          </nav>
+        )}
+        {capture && <Picture src={capture} formats={['avif', 'webp']} widths={[520, 900]} sizes="(max-width: 900px) 88vw, 60vw" loading="lazy" alt={data.title} />}
+        <div class="prose" data-copy-label={vi ? 'Sao chép' : 'Copy'} data-copied-label={vi ? 'Đã sao chép' : 'Copied'}><Content /></div>
+      </article>
+      {adjacent.length > 0 && (
+        <nav class="adjacent" aria-label={vi ? 'Các hướng dẫn liên quan' : 'Adjacent guides'}>
+          {adjacent.map((item, offset) => item && <a class="panel" href={localPath(locale, `docs/${item.data.slug}`)}><span class="status">{offset === 0 ? (vi ? 'Trước' : 'Previous') : (vi ? 'Tiếp theo' : 'Next')}</span><br />{item.data.title}</a>)}
+        </nav>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  const prose = document.querySelector<HTMLElement>('[data-copy-label]')
+  if (prose && navigator.clipboard) {
+    for (const pre of prose.querySelectorAll('pre')) {
+      const button = document.createElement('button')
+      button.className = 'button'
+      button.type = 'button'
+      button.textContent = prose.dataset.copyLabel || ''
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.textContent ?? '')
+          button.textContent = prose.dataset.copiedLabel || ''
+        } catch {
+          button.textContent = prose.dataset.copyLabel || ''
+        }
+      })
+      pre.before(button)
+    }
+  }
+</script>
+<style>
+.editorial { padding-block: 2.5rem var(--spacing); }
+.has-sidebar { display: grid; grid-template-columns: 15rem minmax(0,1fr); align-items: start; gap: clamp(1.4rem,5vw,5rem); }
+.sidebar { display: grid; gap: 1.2rem; position: sticky; top: 5.6rem; max-height: calc(100dvh - 6.5rem); overflow-y: auto; padding: .35rem .4rem .45rem; }
+.sidebar nav div + div { margin-top: .9rem; }
+.sidebar nav p { font-weight: 700; }
+.sidebar a { display:block; padding: .25rem 0; }
+.sidebar a:hover,.sidebar [aria-current] { color: var(--accent); text-decoration: underline; }
+.editorial-main { min-width: 0; }
+h1 { font-size: clamp(2.3rem,5vw,4.65rem); }
+.intro { margin-top: .85rem; font-size: 1.18rem; }
+.details { margin-top: .65rem; }
+.toc { margin-block: 1.5rem; max-width: 42rem; }
+.adjacent { display:flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.5rem; }
+.adjacent a:hover { border-color: var(--accent); }
+@media (max-width: 54rem) { .has-sidebar { grid-template-columns: minmax(0,1fr); } .sidebar { grid-row: 2; position: static; max-height: none; border-top: 1px solid var(--border); padding-top: 1.2rem; } }
+</style>

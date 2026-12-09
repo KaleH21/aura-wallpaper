@@ -1,0 +1,123 @@
+---
+import { asset, desktopVersion, localPath, type Locale } from '../../config/site'
+import { faqs, features, pages, statusLabels, type Page } from '../../i18n/marketing'
+import { featuredRelease, releases, releaseHref } from '../../data/releases'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Icon from '../ui/Icon.astro'
+import Home from './Home.astro'
+import FAQ from './FAQ.astro'
+import Engine from '../performance/Engine.astro'
+import Gallery from '../showcase/Gallery.astro'
+import ProductTour from '../showcase/ProductTour.astro'
+import ReleaseList from './ReleaseList.astro'
+import ReleasePrep from './ReleasePrep.astro'
+import { articles, guides } from '../../data/editorial'
+
+const { locale, page } = Astro.props as { locale: Locale; page: Page }
+const vi = locale === 'vi'
+const [title, description] = pages[page][locale]
+const path = page === 'home' ? '' : page
+const list = page === 'docs' ? await guides(locale) : page === 'blog' ? await articles(locale) : []
+const siteUrl = Astro.site ? new URL(localPath(locale), Astro.site).href : undefined
+const url = (route: string) => Astro.site ? new URL(route, Astro.site).href : route
+const schema: object[] = []
+if (page === 'home') {
+  schema.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'AuraWallpaper', inLanguage: locale, url: siteUrl })
+  schema.push({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'AuraWallpaper', description, operatingSystem: 'Windows 10 and 11 (x64)', applicationCategory: 'DesktopEnhancementApplication', softwareVersion: featuredRelease?.version ?? desktopVersion, downloadUrl: featuredRelease ? url(releaseHref(featuredRelease)) : undefined, featureList: features.map((item) => item.title[locale]), url: siteUrl })
+}
+if (page === 'faq') schema.push({
+  '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((item) => ({
+    '@type': 'Question', name: item[locale][0], acceptedAnswer: { '@type': 'Answer', text: item[locale][1] },
+  })),
+})
+if (page !== 'home' && page !== 'release-prep') schema.push({
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'AuraWallpaper', item: url(localPath(locale)) },
+    { '@type': 'ListItem', position: 2, name: title, item: url(localPath(locale, path)) },
+  ],
+})
+---
+<BaseLayout locale={locale} path={path} active={page} title={title} description={description} noindex={page === 'release-prep'} schema={schema}
+  image={page === 'docs' ? asset('social/docs.webp') : page === 'blog' ? asset('social/blog.webp') : undefined}>
+  {page === 'home' ? <Home locale={locale} /> : (
+    <div class="wrap page-body">
+      <header class="page-head">
+        <nav class="breadcrumb" aria-label={vi ? 'Đường dẫn trang' : 'Breadcrumb'}><a href={localPath(locale)}>AuraWallpaper</a><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav>
+        <h1>{title}</h1><p>{description}</p>
+      </header>
+      {page === 'features' && (
+        <div class="tiles">
+          {features.map((feature) => <article class="panel feature-card"><Icon name={feature.icon} /><p class="status">{statusLabels[feature.status][locale]}</p><h2>{feature.title[locale]}</h2><p>{feature.copy[locale]}</p><a class="text-link" href={localPath(locale, `docs/${feature.slug}`)}>{vi ? 'Xem hướng dẫn' : 'Read the guide'}</a></article>)}
+        </div>
+      )}
+      {page === 'showcase' && (
+        <div class="section-stack">
+          <section aria-label={vi ? 'Khám phá ứng dụng' : 'Explore the app'}><ProductTour locale={locale} /></section>
+          <section><h2>{vi ? 'Hình nền mẫu' : 'Sample wallpapers'}</h2><Gallery locale={locale} /></section>
+        </div>
+      )}
+      {page === 'performance' && (
+        <div class="section-stack">
+          <section><h2>{vi ? 'Chính sách phát hình nền' : 'Live wallpaper playback policy'}</h2><Engine locale={locale} /></section>
+          <section><h2>{vi ? 'Tối ưu theo cấu hình' : 'Playback profiles'}</h2><div class="tiles">
+            <article class="panel"><h3>{vi ? 'Giải mã phần cứng' : 'Hardware decoding'}</h3><p>{features[5].copy[locale]}</p></article>
+            <article class="panel"><h3>Balanced / Eco</h3><p>{vi ? 'Balanced tạo bản tối đa 1080p / 24 fps và Eco tối đa 720p / 15 fps. Khi dùng giải mã phần mềm, mục tiêu hạ xuống 720p / 24 fps hoặc 540p / 15 fps.' : 'Balanced targets up to 1080p / 24 fps and Eco up to 720p / 15 fps. Software decoding can lower those targets to 720p / 24 fps or 540p / 15 fps.'}</p></article>
+            <article class="panel"><h3>{vi ? 'Theo dõi tài nguyên' : 'Resource monitoring'}</h3><p>{vi ? 'Mục Hiệu năng hiển thị dữ liệu tiến trình của lõi, trình phát và WebView. Kết quả thay đổi theo máy, màn hình và codec.' : 'Performance shows process data for the core, player and WebView. Results depend on hardware, display setup and video codec.'}</p></article>
+          </div></section>
+          <a class="text-link" href={localPath(locale, 'docs/performance-settings')}>{vi ? 'Đọc hướng dẫn tối ưu' : 'Read the performance guide'}</a>
+        </div>
+      )}
+      {page === 'download' && <ReleaseList locale={locale} />}
+      {page === 'faq' && <FAQ locale={locale} />}
+      {page === 'release-prep' && <ReleasePrep locale={locale} />}
+      {page === 'changelog' && (
+        <div class="stack">
+          {releases.map((release) => <article class="panel changelog"><h2>{release.version} · {release.architecture}</h2><p><time datetime={release.publishedAt}>{release.publishedAt}</time></p><p>{release.releaseNotes[locale]}</p></article>)}
+          <article class="panel changelog"><h2>{vi ? 'Chưa phát hành' : 'Unreleased'}</h2><p>{vi ? 'Balanced và Eco tự chuẩn bị video nhỏ hơn và giảm mục tiêu khi giải mã bằng CPU. Balanced giải phóng trình phát khi màn hình bị che liên tục. Đã sửa tùy chọn chọn luồng âm thanh của MPV.' : 'Balanced and Eco automatically prepare smaller videos and lower targets for software decoding. Balanced releases the player after sustained fullscreen coverage. MPV audio-track selection was corrected.'}</p></article>
+          <article class="panel changelog"><h2>0.1.0 {vi ? 'thử nghiệm nội bộ' : 'internal preview'}</h2><p>{vi ? 'Bản thử nghiệm có thư viện song ngữ, SQLite, hình nền tĩnh, trình phát MPV, lịch ngày đêm, tải HTTPS và bảng Hiệu năng. Bộ cài NSIS chưa ký đã được kiểm thử cài và gỡ trên máy thử nghiệm.' : 'The preview introduced the bilingual library, SQLite, static wallpaper, MPV playback, day/night scheduling, HTTPS transfers and Performance. An unsigned NSIS installer passed installation and removal smoke tests.'}</p></article>
+        </div>
+      )}
+      {page === 'about' && <div class="prose">
+        <h2>{vi ? 'Được xây dựng cho desktop Windows' : 'Built for the Windows desktop'}</h2>
+        <p>{vi ? 'AuraWallpaper dùng Tauri cho cửa sổ quản lý và Rust cho dữ liệu cục bộ, tích hợp Windows và điều khiển trình phát. Ứng dụng hướng đến việc giữ trải nghiệm tùy biến gọn nhẹ.' : 'AuraWallpaper uses Tauri for the management window and Rust for local data, Windows integration and playback control. It aims to make desktop customization lightweight and straightforward.'}</p>
+        <h2>{vi ? 'Tình trạng hiện tại' : 'Where the preview stands'}</h2>
+        <p>{vi ? 'Bản xem trước hướng tới Windows 10 và 11 x64. Kiểm thử GPU tích hợp, khôi phục phiên và độ ổn định dài hạn đang tiếp tục.' : 'The preview targets Windows 10 and 11 x64. Integrated-GPU testing, session recovery and long-running stability work are ongoing.'}</p>
+        <p><a href={localPath(locale, 'changelog')}>{pages.changelog[locale][0]}</a></p>
+      </div>}
+      {page === 'privacy' && <div class="prose">
+        <h2>{vi ? 'Website' : 'Website'}</h2>
+        <p>{vi ? 'Website này phục vụ nội dung tĩnh và không có tài khoản, mã theo dõi hoặc cookie phân tích mặc định. Chủ đề được lưu trên trình duyệt. Nhà cung cấp hosting có thể xử lý nhật ký truy cập. Liên kết tải hoặc tài liệu bên ngoài chịu chính sách của website đích.' : 'This site serves static content and includes no accounts, tracking scripts or analytics cookies by default. Theme preference is stored in your browser. The hosting provider may process access logs. External documentation and installer links follow the destination’s privacy practices.'}</p>
+        <h2>{vi ? 'Ứng dụng Desktop' : 'Desktop app'}</h2>
+        <p>{vi ? 'Tệp đã nhập, ảnh thu nhỏ, tùy chọn và dữ liệu thư viện nằm trong thư mục dữ liệu ứng dụng trên máy. Mở một nguồn trong Discover hoặc nhập liên kết HTTPS để tải sẽ kết nối đến dịch vụ bên ngoài theo thao tác của bạn. Bộ cài có thể dùng cơ chế phân phối WebView2 của Microsoft nếu máy thiếu runtime.' : 'Imported files, thumbnails, preferences and library data reside in the app data directory. Opening a provider from Discover or adding a direct HTTPS download connects to an external service at your request. An installer may use Microsoft’s WebView2 distribution mechanism if the runtime is missing.'}</p>
+        <h2>{vi ? 'Công cụ chuẩn bị phát hành' : 'Release preparation tool'}</h2>
+        <p>{vi ? 'Tệp được chọn để tính SHA-256 chỉ được đọc trong trình duyệt. Công cụ xuất JSON về thiết bị.' : 'A file selected for SHA-256 calculation is read in the browser. The tool exports JSON to your device.'}</p>
+      </div>}
+      {page === 'licenses' && <div class="prose">
+        <h2>{vi ? 'Hình nền mẫu và giao diện' : 'Sample artwork and interface'}</h2>
+        <p>{vi ? 'Bốn hình nền mẫu có trong ứng dụng được cung cấp theo CC0 1.0. Bộ sưu tập website còn có năm ảnh tạo bằng AI dành riêng cho trang trình diễn.' : 'The four procedural wallpapers included in the app are provided under CC0 1.0. The website collection also includes five AI-generated wallpapers made for the showcase.'} <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></p>
+        <h2>{vi ? 'Thành phần Desktop' : 'Desktop components'}</h2>
+        <p>{vi ? 'Tauri và windows-rs có giấy phép kép cho phép sử dụng rộng rãi. SQLite thuộc phạm vi công cộng. Điều kiện áp dụng cho MPV và FFmpeg phụ thuộc bản build cụ thể. Dự án chưa công bố giấy phép áp dụng chung cho Desktop.' : 'Tauri and windows-rs use permissive dual licenses. SQLite is public domain. The terms for MPV and FFmpeg depend on the exact builds. A project-wide Desktop license has yet to be declared.'}</p>
+        <ul><li><a href="https://github.com/mpv-player/mpv/blob/master/Copyright">MPV copyright</a></li><li><a href="https://ffmpeg.org/legal.html">FFmpeg legal guidance</a></li><li><a href="https://www.sqlite.org/copyright.html">SQLite copyright</a></li></ul>
+      </div>}
+      {(page === 'docs' || page === 'blog') && (
+        <section>
+          {page === 'docs' && <div class="docs-search"><slot name="search" /></div>}
+          <div class="tiles">
+            {list.map((entry) => <article class="panel changelog"><h2><a href={localPath(locale, `${page}/${entry.data.slug}`)}>{entry.data.title}</a></h2><p>{entry.data.description}</p></article>)}
+          </div>
+        </section>
+      )}
+    </div>
+  )}
+</BaseLayout>
+<style>
+.page-body { padding-bottom: var(--spacing); }
+.feature-card svg { color: var(--accent); }
+.feature-card h2,.changelog h2 { font-size: clamp(1.16rem,2.2vw,1.57rem); margin-top: .4rem; }
+.feature-card .text-link { display:inline-block; margin-top: .7rem; }
+.section-stack { display: grid; gap: clamp(1.5rem,4vw,3.1rem); }
+.section-stack section > h2 { margin-bottom: 1rem; }
+.changelog p { white-space: pre-line; }
+.changelog a:hover { color: var(--accent); }
+.docs-search { margin-bottom: 1.5rem; }
+</style>

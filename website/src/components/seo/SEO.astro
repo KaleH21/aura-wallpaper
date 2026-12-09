@@ -1,0 +1,48 @@
+---
+import { asset, type Locale } from '../../config/site'
+
+interface Props {
+  title: string
+  description: string
+  locale: Locale
+  canonical?: string
+  image?: string
+  imageAlt?: string
+  alternateLanguages?: Partial<Record<Locale, string>>
+  type?: 'website' | 'article'
+  noindex?: boolean
+  structuredData?: object[]
+}
+
+const { title, description, locale, canonical, alternateLanguages, type = 'website', noindex = false, structuredData = [], image = asset('social/product.webp'), imageAlt = 'AuraWallpaper' } = Astro.props
+const origin = Astro.site
+const absolute = (path: string) => origin ? new URL(path, origin).href : path
+const canonicalUrl = origin && canonical ? absolute(canonical) : undefined
+const noRobots = noindex || !__SITE_INDEXABLE__
+const json = JSON.stringify(structuredData).replace(/</g, '\\u003c')
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+{noRobots && <meta name="robots" content="noindex, follow" />}
+{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+{origin && alternateLanguages && Object.entries(alternateLanguages).map(([lang, path]) =>
+  <link rel="alternate" hreflang={lang} href={absolute(path)} />
+)}
+{origin && alternateLanguages?.en && <link rel="alternate" hreflang="x-default" href={absolute(alternateLanguages.en)} />}
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content="AuraWallpaper" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:locale" content={locale === 'vi' ? 'vi_VN' : 'en_US'} />
+{alternateLanguages && <meta property="og:locale:alternate" content={locale === 'vi' ? 'en_US' : 'vi_VN'} />}
+{canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+<meta property="og:image" content={absolute(image)} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={absolute(image)} />
+<meta name="twitter:image:alt" content={imageAlt} />
+{__GOOGLE_VERIFICATION__ && <meta name="google-site-verification" content={__GOOGLE_VERIFICATION__} />}
+{__BING_VERIFICATION__ && <meta name="msvalidate.01" content={__BING_VERIFICATION__} />}
+{structuredData.length > 0 && <script is:inline type="application/ld+json" set:html={json} />}

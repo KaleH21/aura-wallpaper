@@ -1,0 +1,39 @@
+---
+import { asset, githubUrl, localPath, type Locale } from '../../config/site'
+import { pages } from '../../i18n/marketing'
+
+const { locale, path } = Astro.props as { locale: Locale; path: string }
+const vi = locale === 'vi'
+const github = githubUrl()
+---
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="footer-brand" href={localPath(locale)}><img src={asset('icon.png')} alt="" width="30" height="30" /> AuraWallpaper</a>
+      <p>{vi ? 'Desktop đẹp. Tiết kiệm tài nguyên.' : 'Beautiful desktop. Minimal resources.'}</p>
+    </div>
+    <div class="footer-links">
+      {(['features', 'download', 'docs', 'blog', 'changelog', 'faq', 'about', 'privacy', 'licenses'] as const).map((page) =>
+        <a href={localPath(locale, page)}>{pages[page][locale][0]}</a>
+      )}
+      {github && <a href={github}>GitHub</a>}
+    </div>
+    <div class="footer-meta">
+      <small>© {new Date().getUTCFullYear()} AuraWallpaper</small>
+      <div class="actions">
+        <a lang="en" hreflang="en" href={localPath('en', path)} aria-current={!vi ? 'page' : undefined}>English</a>
+        <a lang="vi" hreflang="vi" href={localPath('vi', path)} aria-current={vi ? 'page' : undefined}>Tiếng Việt</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<style>
+.site-footer { background: var(--surface); border-top: 1px solid var(--border); padding: 2.55rem 0 1.3rem; }
+.footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.footer-brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 750; }
+.footer-grid p { margin-top: .45rem; }
+.footer-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: .65rem; }
+.site-footer a:hover, .site-footer [aria-current] { color: var(--accent); }
+.footer-meta { grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: .7rem; flex-wrap: wrap; color: var(--muted); }
+@media (max-width: 49rem) { .footer-grid { grid-template-columns: 1fr; } .footer-links { grid-template-columns: repeat(2, 1fr); } }
+</style>

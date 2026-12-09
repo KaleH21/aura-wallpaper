@@ -1,0 +1,67 @@
+---
+import { Picture } from 'astro:assets'
+import { wallpapers } from '../../data/media'
+import type { Locale } from '../../config/site'
+import MediaDialog from './MediaDialog.astro'
+
+const { locale } = Astro.props as { locale: Locale }
+const vi = locale === 'vi'
+const groups = {
+  all: vi ? 'Tất cả' : 'All',
+  landscape: vi ? 'Phong cảnh' : 'Landscape',
+  nature: vi ? 'Thiên nhiên' : 'Nature',
+  minimal: vi ? 'Tối giản' : 'Minimalism',
+  anime: 'Anime',
+  pixel: 'Pixel Art',
+  space: vi ? 'Vũ trụ' : 'Space',
+  cyberpunk: 'Cyberpunk',
+  abstract: vi ? 'Trừu tượng' : 'Abstract',
+}
+---
+<wallpaper-gallery>
+  <div class="actions filters" hidden role="group" aria-label={vi ? 'Lọc hình nền' : 'Filter wallpapers'}>
+    {Object.entries(groups).map(([key, label]) => <button class="button" type="button" data-category-button={key} aria-pressed={key === 'all'}>{label}</button>)}
+  </div>
+  <div class="gallery">
+    {wallpapers.map((wallpaper) => (
+      <figure data-category={wallpaper.category}>
+        <a href={wallpaper.image.src} data-lightbox data-alt={wallpaper.alt[locale]} aria-label={wallpaper.name}>
+          <Picture src={wallpaper.image} formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(max-width: 600px) 44vw, (max-width: 950px) 43vw, 24vw" alt={wallpaper.alt[locale]} loading="lazy" />
+        </a>
+        <figcaption><strong>{wallpaper.name}</strong><span>{groups[wallpaper.category]}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+  <MediaDialog locale={locale} />
+</wallpaper-gallery>
+<script>
+  class WallpaperGallery extends HTMLElement {
+    connectedCallback() {
+      const filters = this.querySelector<HTMLElement>('.filters')
+      if (!filters) return
+      filters.hidden = false
+      filters.addEventListener('click', (event) => {
+        const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-category-button]') : null
+        if (!button) return
+        const category = button.dataset.categoryButton
+        for (const item of filters.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item === button))
+        for (const item of this.querySelectorAll<HTMLElement>('figure')) item.hidden = category !== 'all' && item.dataset.category !== category
+      })
+    }
+  }
+  customElements.define('wallpaper-gallery', WallpaperGallery)
+</script>
+<style>
+  wallpaper-gallery { display: block; }
+  .filters { margin-bottom: 1.1rem; }
+  button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+  .gallery { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .8rem; }
+  figure { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  figure a { display: block; }
+  figure a:focus-visible { outline-offset: -4px; }
+  figure img { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; transition: transform var(--duration) var(--ease); }
+  figure a:hover img { transform: scale(1.04); }
+  figcaption { display: grid; gap: .12rem; padding: .65rem .75rem; }
+  figcaption span { color: var(--muted); font-size: .88rem; }
+  @media (max-width: 58rem) { .gallery { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+</style>
