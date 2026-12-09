@@ -22,6 +22,8 @@ For 0.1.2, the media setup script downloaded the pinned upstream archives to an 
 
 The public 0.1.2 release manifest and installer were fetched without GitHub authentication. The installer passed Minisign verification against the release public key, and its signed version matched the manifest. The website build and the 61-route link audit passed with the same installer staged for download.
 
+The 0.1.2 base package executable showed four static sample thumbnails in WebView2 for a fresh isolated library without media tools. After removing one sample's PNG, thumbnail and fallback JPEG, a second launch regenerated all three files and kept the favorite. The packaged setup script installed MPV, FFmpeg and FFprobe in the expected tools folder. Rust formatting, Clippy, seven unit tests, and the explicit WorkerW playback and FFmpeg profile tests passed. Frontend lint, typecheck and eight Vitest tests passed.
+
 On Windows build 26300, the 0.1.1 native WorkerW test passed on the Explorer desktop with the MPV tools extracted from the 0.1.0 media installer. It verified video output, pause, resume, and player cleanup. The bounded FFmpeg variant test, six Rust unit tests and six frontend tests also passed.
 
 For the 0.1.2 updater, the Rust and frontend suites passed. Frontend tests exercise automatic checks, explicit installation, and retry after the feed changes. A local Windows x64 NSIS bundle generated an updater signature bound to version 0.1.2 using a temporary key. An upgrade against the production feed still needs verification.
