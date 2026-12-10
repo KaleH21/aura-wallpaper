@@ -4,6 +4,10 @@ export const locales = ['en', 'vi'] as const
 export type Locale = (typeof locales)[number]
 export type Localized<T = string> = Record<Locale, T>
 
+export function isPublicDesktopVersion(version: string) {
+  return Number(version.split('.')[0]) >= 1
+}
+
 export function asset(path: string) {
   return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}`
 }

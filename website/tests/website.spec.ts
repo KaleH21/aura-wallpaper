@@ -160,7 +160,7 @@ test('release page never links a missing local installer', async ({
   }
 })
 
-test('public downloads and changelogs hide earlier previews in both languages', async ({
+test('public pages hide earlier preview versions in both languages', async ({
   page,
 }) => {
   for (const locale of ['', 'vi/']) {
@@ -170,5 +170,7 @@ test('public downloads and changelogs hide earlier previews in both languages', 
     ).toHaveCount(0)
     await page.goto(`./${locale}changelog/`)
     await expect(page.getByRole('heading', { name: /^0\./ })).toHaveCount(0)
+    await page.goto(`./${locale}docs/getting-started/`)
+    await expect(page.locator('main article .details')).not.toContainText('v0.')
   }
 })

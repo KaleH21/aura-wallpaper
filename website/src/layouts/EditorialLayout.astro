@@ -2,7 +2,7 @@
 import { render, type CollectionEntry } from 'astro:content'
 import BaseLayout from './BaseLayout.astro'
 import DocsSearch from '../components/documentation/DocsSearch.astro'
-import { asset, localPath } from '../config/site'
+import { asset, isPublicDesktopVersion, localPath } from '../config/site'
 import { guides } from '../data/editorial'
 import { pages, statusLabels } from '../i18n/marketing'
 import { screenshot } from '../data/media'
@@ -56,7 +56,15 @@ const schema = [{
       <article data-pagefind-body={doc ? '' : undefined}>
         <h1 data-pagefind-meta={doc ? 'title' : undefined}>{data.title}</h1>
         <p class="intro">{data.description}</p>
-        <p class="details"><time datetime={data.updated}>{vi ? 'Cập nhật' : 'Updated'} {data.updated}</time>{doc && <span> · v{doc.data.version} · {statusLabels[doc.data.status][locale]}</span>}</p>
+        <p class="details">
+          <time datetime={data.updated}>{vi ? 'Cập nhật' : 'Updated'} {data.updated}</time>
+          {doc && (
+            <span>
+              {isPublicDesktopVersion(doc.data.version) && ` · v${doc.data.version}`}
+              {' · '}{statusLabels[doc.data.status][locale]}
+            </span>
+          )}
+        </p>
         {headings.length > 0 && (
           <nav class="panel toc" aria-label={vi ? 'Mục lục' : 'On this page'} data-pagefind-ignore>
             <strong>{vi ? 'Mục lục' : 'On this page'}</strong>

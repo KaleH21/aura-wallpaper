@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import { loadReleases } from '../../scripts/releases.mjs'
-import { asset, type Localized } from '../config/site'
+import { asset, isPublicDesktopVersion, type Localized } from '../config/site'
 
 export const releasePlatforms = {
   windows: 'Windows',
@@ -29,7 +29,7 @@ const releaseAssets = await loadReleases(
   resolve(websiteRoot, 'public/downloads'),
 )
 export const releases = (releaseAssets as Release[])
-  .filter(({ version }) => Number(version.split('.')[0]) >= 1)
+  .filter(({ version }) => isPublicDesktopVersion(version))
   .toSorted((a, b) => {
     const [aCore, aPrerelease] = a.version.split('-', 2)
     const [bCore, bPrerelease] = b.version.split('-', 2)

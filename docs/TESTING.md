@@ -1,6 +1,6 @@
 # Testing
 
-The 1.0.1 frontend tests exercise opening Details for a live wallpaper, respecting reduced motion, and unloading the video when Details closes. The bundled FFmpeg encoded a 12-second test source into a muted 596,988-byte H.264 preview at 640×360 and 15 fps. FFprobe reported a duration of 10 seconds. Interactive Windows playback and memory acceptance remain on the roadmap.
+Windows CI passed ESLint, TypeScript, nine frontend tests, Vite, Rust formatting, Clippy and the Rust test suite for 1.0.1. The preview regression test covers opening Details, respecting reduced motion, and unloading the video when Details closes. The bundled FFmpeg encoded a 12-second test source into a muted 596,988-byte H.264 preview at 640×360 and 15 fps. FFprobe reported a duration of 10 seconds. Interactive Windows playback and memory acceptance remain on the roadmap.
 
 The 1.0.0 release changes passed desktop ESLint, TypeScript, eight frontend tests, Vite build, Rust formatting, Clippy, seven Rust unit tests and the FFmpeg profile integration test. The staged FFmpeg encoded an H.264 clip, FFprobe read its 320×180 video stream, and MPV decoded a frame.
 

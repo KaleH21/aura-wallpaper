@@ -8,6 +8,6 @@ The static build discovers installers under `public/downloads/<platform>/<versio
 
 The Desktop packaging script puts the Windows download ZIP in the versioned directory. The ZIP contains the setup executable under `app/`. The site renders the release and its checksum when the archive is present.
 
-The public download and changelog pages show releases starting at 1.0.0. Older packages remain available by their existing direct URLs.
+The public download and changelog pages show releases starting at 1.0.0. Guides keep their content and hide version badges below 1.0.0. Older packages remain available by their existing direct URLs.
 
 The site's domain and path are build configuration. Crawlable production output requires an approved HTTPS origin and explicit indexable mode. Astro's CSP metadata applies on any static host and allows the WebAssembly used by Pagefind. Header examples add framing and content-type checks on supported hosts.
