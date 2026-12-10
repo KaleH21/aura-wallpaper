@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
 - Add a toolbar bell that marks available updates and opens the shared update controls.
 
