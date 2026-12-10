@@ -34,6 +34,30 @@ test('homepage is bilingual, has keyboard tabs and filters a gallery', async ({
   expect(errors).toEqual([])
 })
 
+test('the new music features are discoverable from both homepages', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Explore the new features' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'What’s new', level: 1 }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'YouTube videos and playlists' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'View Windows downloads' }),
+  ).toHaveAttribute('href', /\/download\/$/)
+  await page.goto('./vi/')
+  await page.getByRole('link', { name: 'Xem tính năng mới' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Có gì mới', level: 1 }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Thư viện nhạc trên máy' }),
+  ).toBeVisible()
+})
+
 test('works with keyboard, persistent theme, and no overflow on supported widths', async ({
   page,
 }) => {

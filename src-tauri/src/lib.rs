@@ -6,6 +6,10 @@ mod error;
 mod library;
 mod media;
 mod metrics;
+mod music;
+mod music_library;
+mod music_process;
+mod music_windows;
 mod player;
 mod playlist;
 mod samples;
@@ -14,6 +18,7 @@ mod startup;
 mod system_events;
 mod updates;
 mod variants;
+mod youtube;
 
 use desktop::Monitor;
 use error::{Error, Result};
@@ -532,17 +537,30 @@ fn save_preferences(library: State<'_, Library>, settings: Preferences) -> Resul
 }
 
 fn show(app: &AppHandle) -> tauri::Result<()> {
+    show_view(app, false)
+}
+
+fn show_view(app: &AppHandle, music: bool) -> tauri::Result<()> {
     if let Some(window) = app.get_webview_window("main") {
         window.show()?;
         window.unminimize()?;
         window.set_focus()?;
+        if music {
+            window.emit("open-music", ())?;
+        }
     } else {
-        WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        let page = if music {
+            "index.html?open-music"
+        } else {
+            "index.html"
+        };
+        let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App(page.into()))
             .title("AuraWallpaper")
             .inner_size(1260.0, 820.0)
             .min_inner_size(760.0, 580.0)
             .center()
             .build()?;
+        youtube::attach_identity(&window);
     }
     Ok(())
 }
@@ -559,6 +577,7 @@ pub fn run() -> tauri::Result<()> {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(updates::InstallLock::default())
         .manage(Controls::default())
+        .manage(youtube::EmbedReady::default())
         .invoke_handler(tauri::generate_handler![
             updates::check_update,
             updates::install_update,
@@ -585,6 +604,19 @@ pub fn run() -> tauri::Result<()> {
             list_downloads,
             enqueue_download,
             download_action,
+            music::music_state,
+            music::music_action,
+            music::music_window,
+            music_library::music_tracks,
+            music_library::music_import,
+            music_library::music_relink,
+            music_library::music_playlists,
+            music_library::music_playlist_edit,
+            youtube::youtube_links,
+            youtube::youtube_embed_ready,
+            youtube::save_youtube_link,
+            youtube::remove_youtube_link,
+            youtube::open_youtube_link,
             discover::list_providers,
             discover::open_provider
         ])
@@ -601,9 +633,12 @@ pub fn run() -> tauri::Result<()> {
                 .allow_directory(root.join("thumbs"), true)?;
             app.asset_protocol_scope()
                 .allow_directory(root.join("previews"), false)?;
+            app.asset_protocol_scope()
+                .allow_directory(root.join("music-covers"), false)?;
             schedule::refresh(&library)?;
             daynight::reset(daynight::load(&library)?);
             app.manage(library);
+            app.manage(music::Music::start(app.handle())?);
             app.manage(download::Queue::start(app.handle())?);
             let _ = system_events::listen();
             let handle = app.handle().clone();
@@ -628,12 +663,22 @@ pub fn run() -> tauri::Result<()> {
             let game = MenuItem::with_id(app, "game", "Toggle Game Mode", true, None::<&str>)?;
             let eco = MenuItem::with_id(app, "eco", "Enable Eco Mode", true, None::<&str>)?;
             let next = MenuItem::with_id(app, "next", "Next Wallpaper", true, None::<&str>)?;
-            let exit =
-                MenuItem::with_id(app, "exit", "Exit and stop wallpaper", true, None::<&str>)?;
+            let music_menu = music_windows::tray(app.handle())?;
+            let exit = MenuItem::with_id(app, "exit", "Exit AuraWallpaper", true, None::<&str>)?;
             let menu = Menu::with_items(
                 app,
                 &[
-                    &open, &close, &pause, &resume, &stop, &previous, &next, &game, &eco, &exit,
+                    &open,
+                    &close,
+                    &music_menu,
+                    &pause,
+                    &resume,
+                    &stop,
+                    &previous,
+                    &next,
+                    &game,
+                    &eco,
+                    &exit,
                 ],
             )?;
             let mut tray = TrayIconBuilder::new()
@@ -660,6 +705,19 @@ pub fn run() -> tauri::Result<()> {
                     "eco" => {
                         let _ = set_profile(app.clone(), "eco".to_owned());
                     }
+                    "music-mini" => {
+                        let _ = music::show_mini(app);
+                    }
+                    "music-toggle" | "music-previous" | "music-next" | "music-stop" => {
+                        use music::Action;
+                        let action = match event.id().as_ref() {
+                            "music-toggle" => Action::Toggle,
+                            "music-previous" => Action::Previous,
+                            "music-next" => Action::Next,
+                            _ => Action::Stop,
+                        };
+                        let _ = app.state::<music::Music>().dispatch(action);
+                    }
                     "exit" => {
                         LIVE.with_borrow_mut(Vec::clear);
                         app.exit(0);
@@ -670,6 +728,7 @@ pub fn run() -> tauri::Result<()> {
                 tray = tray.icon(icon.clone());
             }
             tray.build(app)?;
+            music_windows::update(app.handle(), &app.state::<music::Music>().snapshot()?);
             if std::env::args().any(|arg| arg == "--background") {
                 for (id, display, scaling) in app.state::<Library>().profiles()? {
                     let _ = apply(app.handle(), id, &display, &scaling, false);
@@ -696,8 +755,11 @@ pub fn run() -> tauri::Result<()> {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if window.label() != "main" {
+            if !matches!(window.label(), "main" | music::MINI) {
                 return;
+            }
+            if window.label() == "main" && matches!(event, WindowEvent::Focused(false)) {
+                let _ = window.emit("youtube-window-hidden", ());
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
@@ -708,6 +770,9 @@ pub fn run() -> tauri::Result<()> {
                 });
             }
             if let WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
+                if window.label() != "main" {
+                    return;
+                }
                 let app = window.app_handle().clone();
                 let paths = paths.clone();
                 tauri::async_runtime::spawn_blocking(move || {
@@ -724,6 +789,8 @@ pub fn run() -> tauri::Result<()> {
             code: None, api, ..
         } => api.prevent_exit(),
         RunEvent::Exit => {
+            app.state::<music::Music>().shutdown();
+            music_windows::shutdown();
             app.state::<download::Queue>().stop();
             system_events::stop();
             ENCODE.with_borrow_mut(Option::take);

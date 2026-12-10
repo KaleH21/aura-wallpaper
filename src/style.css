@@ -101,6 +101,14 @@ h2 { font-size: 19px; font-weight: 680; letter-spacing: -.02em; }
 
 .toolbar { display: flex; justify-content: space-between; gap: 12px; padding: 14px var(--gutter); border-bottom: 1px solid var(--border); }
 .toolbar-actions { display: flex; flex: none; gap: 8px; margin-inline-start: auto; }
+.whats-new { display: grid; gap: 14px; margin: 0 0 24px; padding: clamp(13px, 2vw, 22px); border: 1px solid var(--border); border-radius: 16px; background: linear-gradient(115deg, var(--accent-soft), var(--card) 72%); }
+.whats-new-header { display: flex; align-items: center; gap: 12px; }
+.whats-new-header p, .whats-new-grid p { color: var(--muted); }
+.whats-new-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 8px; }
+.whats-new-grid article { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--card); }
+.whats-new-grid article > svg { width: 19px; height: 19px; color: var(--accent); }
+.whats-new-grid h3 { font-weight: 680; }
+.whats-new-grid .button { margin-top: auto; }
 .update-bell { position: relative; }
 .update-dot { position: absolute; inset: 6px 6px auto auto; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--card); }
 .search { display: flex; align-items: center; gap: 10px; width: min(430px, 65%); min-width: 0; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--input); color: var(--muted); }

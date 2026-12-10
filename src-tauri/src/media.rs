@@ -33,7 +33,7 @@ pub fn tool(directory: &Path, name: &'static str) -> Result<PathBuf> {
         .ok_or(Error::MissingMediaTool(name))
 }
 
-fn run(
+pub(crate) fn run(
     directory: &Path,
     name: &'static str,
     args: &[OsString],

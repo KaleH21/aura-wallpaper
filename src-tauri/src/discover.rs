@@ -66,8 +66,12 @@ pub fn open_provider(id: String) -> Result<()> {
         .iter()
         .find(|provider| provider.id == id)
         .ok_or(Error::InvalidInput)?;
-    let target: Vec<_> = provider.url.encode_utf16().chain([0]).collect();
-    // The shell receives a fixed HTTPS URL from the provider registry.
+    open_in_browser(provider.url)
+}
+
+pub(crate) fn open_in_browser(url: &str) -> Result<()> {
+    let target: Vec<_> = url.encode_utf16().chain([0]).collect();
+    // The callers construct the HTTPS URL from an allowlisted destination.
     let result = unsafe {
         ShellExecuteW(
             None,

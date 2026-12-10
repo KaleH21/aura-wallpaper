@@ -1,0 +1,131 @@
+---
+import { desktopVersion, localPath, type Locale } from '../../config/site'
+import Icon from '../ui/Icon.astro'
+
+const { locale, preview = false } = Astro.props as {
+  locale: Locale
+  preview?: boolean
+}
+const copy =
+  locale === 'vi'
+    ? {
+        title: `Có gì mới trong ${desktopVersion}`,
+        intro:
+          'Thêm nhạc cho desktop Windows của bạn với thư viện trên máy, trình phát thu nhỏ và playlist YouTube.',
+        more: 'Xem tính năng mới',
+        download: 'Xem bản tải Windows',
+        cards: [
+          [
+            'music',
+            'Thư viện nhạc trên máy',
+            'Thêm tệp MP3, FLAC hoặc WAV, tìm theo tên bài và nghệ sĩ, tạo playlist và sắp xếp hàng đợi.',
+          ],
+          [
+            'mini',
+            'Điều khiển khi đóng cửa sổ',
+            'Bấm X để tiếp tục nghe nhạc local. Mở trình phát thu nhỏ từ khay hệ thống, hoặc dùng điều khiển media của Windows.',
+          ],
+          [
+            'play',
+            'Video và playlist YouTube',
+            'Dán link trong Nhạc → YouTube và phát bằng trình phát chính thức. Phiên YouTube kết thúc khi bạn rời mục phát hoặc đóng cửa sổ.',
+          ],
+        ],
+      }
+    : {
+        title: `What’s new in ${desktopVersion}`,
+        intro:
+          'Bring music to your Windows desktop with a local library, a mini player and saved YouTube playlists.',
+        more: 'Explore the new features',
+        download: 'View Windows downloads',
+        cards: [
+          [
+            'music',
+            'Local music library',
+            'Add MP3, FLAC or WAV files, search by track or artist, create playlists and organize the queue.',
+          ],
+          [
+            'mini',
+            'Controls after closing the window',
+            'Close the main window to keep local music playing. Open the mini player from the tray or use Windows media controls.',
+          ],
+          [
+            'play',
+            'YouTube videos and playlists',
+            'Paste a link under Music → YouTube and use the official player. The YouTube session ends when you leave the view or close the window.',
+          ],
+        ],
+      }
+---
+
+<section class="release-features" aria-label={copy.title}>
+  {
+    preview && (
+      <div class="section-title">
+        <>
+          <h2>{copy.title}</h2>
+          <p>{copy.intro}</p>
+        </>
+      </div>
+    )
+  }
+  <div class="release-cards">
+    {
+      copy.cards.map(([icon, title, description]) => (
+        <article class="panel release-card">
+          <span class="release-icon">
+            <Icon name={icon} />
+          </span>
+          {preview ? <h3>{title}</h3> : <h2>{title}</h2>}
+          <p>{description}</p>
+        </article>
+      ))
+    }
+  </div>
+  <div class="actions">
+    <a
+      class:list={['button', { primary: !preview }]}
+      href={localPath(locale, preview ? 'whats-new' : 'download')}
+    >
+      {!preview && <Icon name="download" size={19} />}{
+        preview ? copy.more : copy.download
+      }
+    </a>
+  </div>
+</section>
+<style>
+  .release-features {
+    display: grid;
+    gap: 1.2rem;
+    padding: clamp(1.05rem, 3vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: linear-gradient(115deg, var(--secondary), var(--surface) 76%);
+  }
+  .release-features .section-title {
+    margin: 0;
+  }
+  .release-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.75rem;
+  }
+  .release-card {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+  }
+  .release-card h2 {
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+  }
+  .release-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--accent);
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+</style>

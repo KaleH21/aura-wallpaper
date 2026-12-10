@@ -9,6 +9,7 @@ import ProductTour from '../showcase/ProductTour.astro'
 import Gallery from '../showcase/Gallery.astro'
 import Engine from '../performance/Engine.astro'
 import FAQ from './FAQ.astro'
+import WhatsNew from './WhatsNew.astro'
 const { locale } = Astro.props as { locale: Locale }
 const t = home[locale]
 const vi = locale === 'vi'
@@ -39,6 +40,7 @@ const stepIcons = ['download', 'monitor', 'image', 'check', 'settings']
     </figure>
   </div>
 </section>
+<section class="section" id="whats-new"><div class="wrap"><WhatsNew locale={locale} preview /></div></section>
 <section class="section" id="features">
   <div class="wrap">
     <div class="section-title"><h2>{t.highlights}</h2><p>{t.highlightIntro}</p></div>

@@ -147,7 +147,7 @@ impl Player {
     }
 }
 
-fn connect_pipe(name: &str) -> std::io::Result<std::fs::File> {
+pub(crate) fn connect_pipe(name: &str) -> std::io::Result<std::fs::File> {
     // MPV may still be closing the previous client when commands arrive close together.
     for _ in 0..8 {
         match OpenOptions::new().read(true).write(true).open(name) {

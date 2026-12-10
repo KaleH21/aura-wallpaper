@@ -14,6 +14,10 @@
 - [ ] Finish optimization cancellation and hardware-encoder selection.
 - [ ] Finish catalog adapters, download controls and bulk library operations.
 - [ ] Finish advanced playlist schedules and per-display policy controls.
+- [x] Implement offline music, playlists, the mini player and background controls. Verify the three formats with MPV and smoke-test WebView2 close and SMTC commands on Windows 10.
+- [ ] Verify the release installers for local music on Windows 10/11, including tray and media-key interaction, sleep, audio-device changes and release-build benchmarks. See [the local music plan](../plan/LOCAL_MUSIC_PLAN.md).
+- [x] Save YouTube video and playlist links, display the official embedded player, and verify link persistence and player cleanup in Windows 10 WebView2.
+- [ ] Verify YouTube video and playlist playback, browser fallback, and player cleanup in the Windows 10/11 release installers.
 - [ ] Verify Windows 10, Windows 11 and integrated-GPU acceptance. Complete prolonged stability and live playback benchmarks.
 - [x] Produce and smoke-test unsigned x64 NSIS previews with and without media tools. Verify installation, removal, packaged binaries and the WebView2 close lifecycle.
 - [ ] Verify the base installer's separate media setup and static sample behavior on a clean Windows profile.

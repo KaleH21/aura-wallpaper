@@ -42,6 +42,14 @@ async function setup() {
   return screen.findByRole('heading', { name: 'Violet Divide' })
 }
 
+test('opens the matching music source from the home release highlights', async () => {
+  await setup()
+  expect(screen.getByRole('heading', { name: 'New in Aura 1.0.3' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /^Open YouTube$/ }))
+  const sources = await screen.findByRole('navigation', { name: 'Music sources' })
+  expect(within(sources).getByRole('button', { name: 'YouTube' }).getAttribute('aria-pressed')).toBe('true')
+})
+
 function mockShowModal() {
   const prototype = HTMLDialogElement.prototype
   const descriptor = Object.getOwnPropertyDescriptor(prototype, 'showModal')

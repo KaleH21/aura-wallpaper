@@ -2,23 +2,28 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { listen } from '@tauri-apps/api/event'
 import { Activity, Check, ChevronLeft, ChevronRight, Compass, Download, Film, Grid2X2, Heart, History, House,
-  Image, Images, Info, List, ListMusic, Monitor, Plus, Search, Settings, Sparkles } from 'lucide-react'
+  Image, Images, Info, List, ListMusic, Monitor, Music2, Plus, Search, Settings, Sparkles } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { desktop, errorText, imageUrl, type Preferences, type Wallpaper } from '../services/desktop'
+import { music } from '../services/music'
 import { useWorkspace, type Page } from '../stores/workspace'
-import i18n, { systemLanguage } from '../i18n'
+import i18n from '../i18n'
 import logo from '../../src-tauri/icons/icon.png'
 import { version } from '../../src-tauri/tauri.conf.json'
 import { useUpdates } from '../features/useUpdates'
 import { UpdateNotifications } from '../features/UpdateNotifications'
+import WhatsNew from '../features/WhatsNew'
+import { useAppearance } from './useAppearance'
 
 const Discovery = lazy(() => import('../features/Discovery'))
 const Playlists = lazy(() => import('../features/Playlists'))
 const Performance = lazy(() => import('../features/Performance'))
 const SettingsPage = lazy(() => import('../features/Settings'))
 const WallpaperDetails = lazy(() => import('../features/WallpaperDetails'))
+const MusicPage = lazy(() => import('../features/music/MusicPage'))
+const MusicDock = lazy(() => import('../features/music/Player'))
 const navigation = [
-  ['workspace', [['overview', House], ['discover', Compass], ['downloads', Download]]],
+  ['workspace', [['overview', House], ['discover', Compass], ['downloads', Download], ['music', Music2]]],
   ['collections', [['library', Images], ['live', Film], ['static', Image], ['favorites', Heart], ['recent', History], ['playlists', ListMusic]]],
   ['systemTools', [['performance', Activity], ['settings', Settings], ['about', Info]]],
 ] as const
@@ -28,7 +33,7 @@ const PAGE_SIZE = 48
 
 export function App() {
   const { t } = useTranslation()
-  const { page, query, layout, setPage, setQuery, setLayout } = useWorkspace()
+  const { page, query, layout, setPage, setQuery, setLayout, setMusicSource } = useWorkspace()
   const [items, setItems] = useState<Wallpaper[]>([])
   const [selected, setSelected] = useState<Wallpaper>()
   const [notice, setNotice] = useState('')
@@ -45,12 +50,13 @@ export function App() {
   const [firstLibraryReady, setFirstLibraryReady] = useState(false)
   const [startupTimedOut, setStartupTimedOut] = useState(false)
   const [splashDismissed, setSplashDismissed] = useState(false)
-  const showLibrary = !['performance', 'settings', 'about', 'playlists', 'discover', 'downloads'].includes(page)
+  const showLibrary = !['performance', 'settings', 'about', 'playlists', 'discover', 'downloads', 'music'].includes(page)
   const startupReady = preferencesReady && (firstLibraryReady || !showLibrary)
   const starting = !startupReady && !startupTimedOut
   const toast = useCallback((message: string) => setNotice(message), [])
   const notifyUpdate = useCallback((version: string) => toast(i18n.t('updateAvailable', { version })), [toast])
   const updates = useUpdates(notifyUpdate)
+  useAppearance(preferences)
 
   useEffect(() => {
     let active = true
@@ -69,16 +75,6 @@ export function App() {
     const timeout = setTimeout(() => setStartupTimedOut(true), 1200)
     return () => clearTimeout(timeout)
   }, [startupReady])
-
-  useEffect(() => {
-    void i18n.changeLanguage(preferences.language || systemLanguage)
-    document.documentElement.lang = preferences.language || systemLanguage
-    const dark = matchMedia('(prefers-color-scheme: dark)')
-    const apply = () => { document.documentElement.dataset.theme = preferences.theme === 'system' ? (dark.matches ? 'dark' : 'light') : preferences.theme }
-    apply()
-    dark.addEventListener('change', apply)
-    return () => dark.removeEventListener('change', apply)
-  }, [preferences])
 
   useEffect(() => {
     if (!notice) return
@@ -117,6 +113,23 @@ export function App() {
     setFailure('')
     if (document.scrollingElement) document.scrollingElement.scrollTop = 0
   }
+
+  useEffect(() => {
+    function openMusic() {
+      setMusicSource('local')
+      setPage('music')
+      setSelected(undefined)
+      setOffset(0)
+      setCategory('')
+      setFailure('')
+    }
+    const subscription = listen('open-music', openMusic)
+    if (new URLSearchParams(window.location.search).has('open-music')) {
+      openMusic()
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+    return () => { void subscription.then(unlisten => unlisten(), () => undefined) }
+  }, [setMusicSource, setPage])
 
   async function run(action: string, operation: () => Promise<void>, message?: string) {
     if (busy) return
@@ -172,12 +185,12 @@ export function App() {
     </aside>
     <div className="workspace">
       <header className="toolbar">
-        <label className="search"><Search /><input type="search" value={query} placeholder={t('search')} aria-label={t('search')}
-          onChange={event => { if (!showLibrary) navigate('library'); resetOffset(); setQuery(event.target.value) }} /></label>
+        {page !== 'music' && <label className="search"><Search /><input type="search" value={query} placeholder={t('search')} aria-label={t('search')}
+          onChange={event => { if (!showLibrary) navigate('library'); resetOffset(); setQuery(event.target.value) }} /></label>}
         <div className="toolbar-actions">
-          <Button disabled={Boolean(busy)} aria-busy={busy === 'import'} onClick={importWallpapers}>
+          {page !== 'music' && <Button disabled={Boolean(busy)} aria-busy={busy === 'import'} onClick={importWallpapers}>
             <Plus data-icon="inline-start" />{t('import')}
-          </Button>
+          </Button>}
           <UpdateNotifications updates={updates} />
         </div>
       </header>
@@ -202,6 +215,9 @@ export function App() {
               </div>
             </div>
           </section>}
+          {page === 'overview' && <WhatsNew version={version}
+            openMusic={source => { setMusicSource(source); navigate('music') }}
+            openMini={() => void run('music-mini', () => music.window('mini'))} />}
           <section aria-labelledby="wallpaper-results">
             <div className="section-heading">
               <div className="results-heading"><h2 id="wallpaper-results">{t('wallpapers')}</h2>
@@ -267,10 +283,12 @@ export function App() {
             })} />}
           {page === 'performance' && <Performance />}
           {page === 'playlists' && <Playlists />}
+          {page === 'music' && <MusicPage />}
           {(page === 'discover' || page === 'downloads') && <Discovery key={page} downloads={page === 'downloads'} />}
           {selected && <WallpaperDetails item={selected} close={() => setSelected(undefined)} />}
         </Suspense>
       </main>
+      <Suspense fallback={null}><MusicDock /></Suspense>
       {notice && <p className="toast" role="status"><Check />{notice}</p>}
     </div>
     </div>}

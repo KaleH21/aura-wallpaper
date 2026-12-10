@@ -153,3 +153,7 @@ pub fn displays_changed() -> bool {
 pub fn stop() {
     LISTENER.replace(None);
 }
+
+pub fn window() -> Option<HWND> {
+    LISTENER.with_borrow(|listener| listener.as_ref().map(|listener| listener.target))
+}

@@ -11,6 +11,7 @@ import Gallery from '../showcase/Gallery.astro'
 import ProductTour from '../showcase/ProductTour.astro'
 import ReleaseList from './ReleaseList.astro'
 import ReleasePrep from './ReleasePrep.astro'
+import WhatsNew from './WhatsNew.astro'
 import { articles, guides } from '../../data/editorial'
 
 const { locale, page } = Astro.props as { locale: Locale; page: Page }
@@ -68,6 +69,7 @@ if (page !== 'home' && page !== 'release-prep') schema.push({
         </div>
       )}
       {page === 'download' && <ReleaseList locale={locale} />}
+      {page === 'whats-new' && <WhatsNew locale={locale} />}
       {page === 'faq' && <FAQ locale={locale} />}
       {page === 'release-prep' && <ReleasePrep locale={locale} />}
       {page === 'changelog' && (
@@ -86,6 +88,7 @@ if (page !== 'home' && page !== 'release-prep') schema.push({
         <h2>{vi ? 'Website' : 'Website'}</h2>
         <p>{vi ? 'Website này phục vụ nội dung tĩnh và không có tài khoản, mã theo dõi hoặc cookie phân tích mặc định. Chủ đề được lưu trên trình duyệt. Nhà cung cấp hosting có thể xử lý nhật ký truy cập. Liên kết tải hoặc tài liệu bên ngoài chịu chính sách của website đích.' : 'This site serves static content and includes no accounts, tracking scripts or analytics cookies by default. Theme preference is stored in your browser. The hosting provider may process access logs. External documentation and installer links follow the destination’s privacy practices.'}</p>
         <h2>{vi ? 'Ứng dụng Desktop' : 'Desktop app'}</h2>
+        <p>{vi ? 'Khi bạn chọn phát một link YouTube đã lưu, trình phát nhúng kết nối trực tiếp tới YouTube và gửi định danh ứng dụng AuraWallpaper. Link và nhãn do bạn đặt được lưu trên máy.' : 'When you select a saved YouTube link to play, the embedded player connects directly to YouTube and sends the AuraWallpaper application identifier. Saved links and labels are stored on your PC.'}</p>
         <p>{vi ? 'Tệp đã nhập, ảnh thu nhỏ, tùy chọn và dữ liệu thư viện nằm trong thư mục dữ liệu ứng dụng trên máy. Mở một nguồn trong Discover hoặc nhập liên kết HTTPS để tải sẽ kết nối đến dịch vụ bên ngoài theo thao tác của bạn. Bộ cài có thể dùng cơ chế phân phối WebView2 của Microsoft nếu máy thiếu runtime.' : 'Imported files, thumbnails, preferences and library data reside in the app data directory. Opening a provider from Discover or adding a direct HTTPS download connects to an external service at your request. An installer may use Microsoft’s WebView2 distribution mechanism if the runtime is missing.'}</p>
         <h2>{vi ? 'Công cụ chuẩn bị phát hành' : 'Release preparation tool'}</h2>
         <p>{vi ? 'Tệp được chọn để tính SHA-256 chỉ được đọc trong trình duyệt. Công cụ xuất JSON về thiết bị.' : 'A file selected for SHA-256 calculation is read in the browser. The tool exports JSON to your device.'}</p>

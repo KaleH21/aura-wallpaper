@@ -1,5 +1,21 @@
 # Testing
 
+## YouTube links
+
+ESLint, TypeScript, 13 Vitest tests, the Vite production build, Rust formatting, Clippy and 12 Rust unit tests passed. Regression tests verify link validation, loading the player only after selection, detaching it on focus loss and offering the browser fallback.
+
+An isolated Windows 10 WebView2 smoke test saved a video and playlist, reloaded the view, and read both records back. The official sample video rendered the YouTube player and Play control. The embed document returned HTTP 200 with the test application's HTTPS identifier in `Referer`. Switching back to local music removed the iframe. Playback across playlist entries and the Windows 10/11 release installers remain in the acceptance checklist.
+
+## Offline music
+
+ESLint, TypeScript, 11 Vitest tests, the Vite production build, Rust formatting, Clippy and 10 Rust unit tests passed. The additional MPV integration test migrated a v2 database, imported tagged MP3, FLAC and WAV fixtures with Unicode paths, checked duplicate handling and confirmed that each format advanced through the pinned MPV build. It also verified that dropping each audio session terminated the child process and that removing a track kept its source file.
+
+An isolated Windows 10 Home build 19045 smoke test used a debug executable with embedded Vite assets and the pinned media tools. WebView2 rendered the music library and mini player. The music commands created and renamed a playlist, added a track, and verified that deleting the playlist kept the track in the library. Both windows closed while the same MPV process kept playing. Windows found the Aura SMTC session and accepted Pause and Play with the windows closed. Reopening Aura recovered the running session, and Stop terminated MPV. Repeat on the release installers for Windows 10 and Windows 11, including a tray click-through, media keys, sleep and audio device changes.
+
+The FFmpeg profile integration test passed. The optional native WorkerW test returned `DesktopUnavailable` on the same Windows 10 desktop in both the music build and an isolated build of the original `HEAD`. WorkerW acceptance remains tracked separately in the roadmap.
+
+## Recent releases
+
 AuraWallpaper 1.0.2 passed ESLint, TypeScript, ten frontend tests, Vite, Rust formatting, Clippy and the Windows CI test suite. The signed Windows release workflow built and packaged the x64 installer successfully. The public 73,640,816-byte ZIP matched its SHA-256, and the public update feed returned the verified 1.0.2 installer URL and signature.
 
 The update bell passed ESLint, TypeScript, all ten frontend tests and the Vite production build. Its regression test verifies one automatic check, the available version in the bell and dialog, and installation only after the user selects it. The test uses mocked desktop commands.

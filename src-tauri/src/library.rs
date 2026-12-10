@@ -81,6 +81,8 @@ fn migrate(db: &mut Connection) -> Result<()> {
     const MIGRATIONS: &[&str] = &[
         include_str!("../migrations/001_initial.sql"),
         include_str!("../migrations/002_download_speed.sql"),
+        include_str!("../migrations/003_music.sql"),
+        include_str!("../migrations/004_youtube_links.sql"),
     ];
     let version = usize::try_from(version).map_err(|_| Error::Internal)?;
     if version > MIGRATIONS.len() {
@@ -97,7 +99,7 @@ fn migrate(db: &mut Connection) -> Result<()> {
 
 impl Library {
     pub fn open(root: PathBuf, tools: PathBuf) -> Result<Self> {
-        for directory in ["media", "thumbs", "variants", "previews"] {
+        for directory in ["media", "thumbs", "variants", "previews", "music-covers"] {
             fs::create_dir_all(root.join(directory))?;
         }
         let mut db = Connection::open(root.join("library.sqlite3"))?;

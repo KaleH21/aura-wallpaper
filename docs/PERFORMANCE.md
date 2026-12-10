@@ -1,5 +1,16 @@
 # Performance
 
+## Offline music debug smoke test
+
+Windows 10 Home build 19045 on an Intel Core i5-1135G7 ran the x64 GNU debug build with embedded UI assets and a local WAV fixture at volume zero. Each row reports the range from three smoke runs after closing both the main window and the mini player. Working-set sums can count shared pages more than once.
+
+| State | Core working set | MPV working set | Combined working set | Combined private memory |
+| --- | ---: | ---: | ---: | ---: |
+| Audio playing in the background | 44.20–51.16 MiB | 40.73–41.54 MiB | 85.27–92.70 MiB | 54.76–60.20 MiB |
+| Audio stopped | 42.64–46.76 MiB | Process exited | 42.64–46.76 MiB | 8.42–13.30 MiB |
+
+CPU averages, dual wallpaper/audio playback and the cost of the open mini player still need a sustained measurement on an optimized Windows release build. See [the local music plan](../plan/LOCAL_MUSIC_PLAN.md).
+
 ## Windows preview measurements
 
 Measured the optimized x64 NSIS build on Windows build 26300.0 with an Intel Core i3-12100F (8 logical processors), NVIDIA GeForce GT 1030 driver 32.0.15.6094 and WebView2 158.0.4370.61. Each phase used five snapshots approximately one second apart. CPU averages exclude the first snapshot, which has no previous sample. Working-set sums can count shared pages more than once. Private memory helps interpret the difference.

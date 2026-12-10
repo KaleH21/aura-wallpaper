@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.3
+
+- Introduce the new music tools on the AuraWallpaper and product website homepages.
+
+- Save YouTube videos and playlists in Music and open them in an official embedded player or the browser.
+
+- Add an offline music library for MP3, FLAC and WAV files, with playlists, search and a playback queue.
+- Keep music playing after the main window closes. Control it from the tray, a pinnable mini player or Windows media controls.
+
 ## 1.0.2
 
 - Add a toolbar bell that marks available updates and opens the shared update controls.

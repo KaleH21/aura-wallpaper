@@ -21,6 +21,16 @@ export const pages = {
       'Khám phá thư viện, trình phát hình nền native, danh sách phát và các chế độ quản lý tài nguyên của AuraWallpaper.',
     ],
   },
+  'whats-new': {
+    en: [
+      'What’s new',
+      'Explore local music, the mini player and YouTube video and playlist support in AuraWallpaper 1.0.3.',
+    ],
+    vi: [
+      'Có gì mới',
+      'Khám phá nhạc local, trình phát thu nhỏ, video và playlist YouTube trong AuraWallpaper 1.0.3.',
+    ],
+  },
   showcase: {
     en: [
       'Showcase',
