@@ -1,5 +1,7 @@
 # Testing
 
+AuraWallpaper 1.0.2 passed ESLint, TypeScript, ten frontend tests, Vite, Rust formatting, Clippy and the Windows CI test suite. The signed Windows release workflow built and packaged the x64 installer successfully. The public 73,640,816-byte ZIP matched its SHA-256, and the public update feed returned the verified 1.0.2 installer URL and signature.
+
 The update bell passed ESLint, TypeScript, all ten frontend tests and the Vite production build. Its regression test verifies one automatic check, the available version in the bell and dialog, and installation only after the user selects it. The test uses mocked desktop commands.
 
 Windows CI passed ESLint, TypeScript, nine frontend tests, Vite, Rust formatting, Clippy and the Rust test suite for 1.0.1. The preview regression test covers opening Details, respecting reduced motion, and unloading the video when Details closes. The bundled FFmpeg encoded a 12-second test source into a muted 596,988-byte H.264 preview at 640×360 and 15 fps. FFprobe reported a duration of 10 seconds. Interactive Windows playback and memory acceptance remain on the roadmap.

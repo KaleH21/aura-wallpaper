@@ -4,6 +4,8 @@ Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm build`, `pnpm link
 
 ## Recorded locally
 
+- The 1.0.2 release metadata passed Prettier, ESLint, Astro Check, the production build, link validation, four Node tests and 13 Chromium desktop and mobile tests. The public Windows ZIP matched the SHA-256 listed on the download page.
+
 - The 1.0.1 public-version regression check covered downloads, changelogs and documentation in English and Vietnamese. Desktop and mobile Chromium passed 13 tests, with one desktop case reserved for mobile. Four Node tests, ESLint, Astro Check, the static build and production-origin link validation also passed. Prettier passed for the updated TypeScript files. The repository-wide check lists existing Windows line-ending differences and Astro formatting warnings.
 
 - The Windows ZIP changes passed ESLint, Astro Check, the four release tests, the static build and generated-link validation. Eleven desktop and mobile Chromium checks passed against the built site using the available Chromium binary. The desktop run skipped the mobile-only transfer-budget check. Both download pages displayed the SHA-256 of the 77,064,142-byte Windows ZIP, and the copy in the static output matched the source asset.

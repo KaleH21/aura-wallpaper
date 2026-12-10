@@ -6,7 +6,7 @@ slug: installation
 updated: '2026-12-09'
 order: 2
 group: start
-version: '1.0.1'
+version: '1.0.2'
 status: available
 ---
 
@@ -24,7 +24,7 @@ Check the download page for an approved installer and its SHA-256. The package t
 ## SHA-256
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.1_x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.2_x64.zip
 ```
 
 > Replace the example filename with the one you downloaded, then compare the result against the release checksum.

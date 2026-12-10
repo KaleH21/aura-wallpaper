@@ -6,7 +6,7 @@ slug: installation
 updated: '2026-12-09'
 order: 2
 group: start
-version: '1.0.1'
+version: '1.0.2'
 status: available
 ---
 
@@ -24,7 +24,7 @@ Kiểm tra bộ cài đã được duyệt và mã SHA-256 trên trang tải xu�
 ## SHA-256
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.1_x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.2_x64.zip
 ```
 
 > Thay tên tệp ví dụ bằng tệp vừa tải, rồi đối chiếu kết quả với mã kiểm tra của bản phát hành.

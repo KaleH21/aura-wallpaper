@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.0.2",
+    "publishedAt": "2026-12-10",
+    "channel": "stable",
+    "architecture": "x64",
+    "platform": "windows",
+    "installerType": "zip",
+    "downloadUrl": "https://github.com/KaleH21/aura-wallpaper/releases/download/v1.0.2/AuraWallpaper_1.0.2_x64.zip",
+    "fileSize": 73640816,
+    "sha256": "96c3bd10fa3099b758da3aa80e95240096acb1952307e015213eaca2138295dd",
+    "signed": false,
+    "releaseNotes": {
+      "en": "A bell next to Import shows when a newer version is available. Open it to see the version, check again, or download and install the update.",
+      "vi": "Chuông cạnh nút Nhập hiện dấu chấm khi có bản mới. Mở chuông để xem phiên bản, kiểm tra lại hoặc chọn Tải và cài đặt."
+    }
+  },
+  {
     "version": "1.0.1",
     "publishedAt": "2026-12-10",
     "channel": "stable",
