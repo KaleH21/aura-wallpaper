@@ -6,7 +6,7 @@ slug: installation
 updated: '2026-12-09'
 order: 2
 group: start
-version: '1.0.0'
+version: '1.0.1'
 status: available
 ---
 
@@ -19,12 +19,12 @@ Check the download page for an approved installer and its SHA-256. The package t
 1. Download the Windows x64 package from the download page and verify its SHA-256.
 2. For a ZIP download, select **Extract All** in File Explorer, then open the extracted `app` folder.
 3. Run the setup executable and follow the prompts. If Windows shows a warning, review the publisher, source and checksum before proceeding.
-4. Open AuraWallpaper from Start. The 1.0.0 installer includes MPV, FFmpeg and FFprobe for live wallpapers.
+4. Open AuraWallpaper from Start. The Windows installer includes MPV, FFmpeg and FFprobe for live wallpapers.
 
 ## SHA-256
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.0_x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.1_x64.zip
 ```
 
 > Replace the example filename with the one you downloaded, then compare the result against the release checksum.

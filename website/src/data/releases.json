@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "version": "1.0.1",
+    "publishedAt": "2026-12-10",
+    "channel": "stable",
+    "architecture": "x64",
+    "platform": "windows",
+    "installerType": "zip",
+    "downloadUrl": "https://github.com/KaleH21/aura-wallpaper/releases/download/v1.0.1/AuraWallpaper_1.0.1_x64.zip",
+    "fileSize": 73648099,
+    "sha256": "8af0fcd05af08499ca871a14151e8febb554f6bb33ac99585bf18293054a33ff",
+    "signed": false,
+    "releaseNotes": {
+      "en": "Details plays a short video preview. All four profiles limit playback resources. Eco keeps playing on battery, and profile changes keep the current video active while a lighter copy is prepared.",
+      "vi": "Mở Chi tiết để xem trước video. Cả bốn chế độ đều giới hạn tài nguyên phát. Eco tiếp tục phát khi dùng pin, và khi đổi chế độ, video hiện tại tiếp tục chạy trong lúc Aura chuẩn bị bản nhẹ hơn."
+    }
+  }
+]

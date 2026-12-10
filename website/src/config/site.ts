@@ -1,11 +1,11 @@
 export const product = 'AuraWallpaper'
-export const desktopVersion = '1.0.0'
+export const desktopVersion = '1.0.1'
 export const locales = ['en', 'vi'] as const
 export type Locale = (typeof locales)[number]
 export type Localized<T = string> = Record<Locale, T>
 
 export function isPublicDesktopVersion(version: string) {
-  return Number(version.split('.')[0]) >= 1
+  return Number(version.split('.')[0]) >= 1 && !version.startsWith('1.0.0-')
 }
 
 export function asset(path: string) {

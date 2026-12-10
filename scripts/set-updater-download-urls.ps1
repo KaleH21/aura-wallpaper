@@ -12,6 +12,12 @@ try {
     if ($LASTEXITCODE) { throw 'Could not download the update manifest.' }
     $manifest = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
     if ("v$($manifest.version.TrimStart('v'))" -cne $Tag) { throw 'Manifest version does not match the release tag.' }
+    $releaseId = & $GitHubCli release view $Tag --repo $Repository --json databaseId --jq .databaseId
+    if ($LASTEXITCODE -or $releaseId -notmatch '^\d+$') { throw "Could not resolve release $Tag." }
+    $releaseJson = & $GitHubCli api "repos/$Repository/releases/$releaseId"
+    if ($LASTEXITCODE) { throw "Could not list assets for $Tag." }
+    $release = $releaseJson | ConvertFrom-Json
+    if ($release.tag_name -cne $Tag) { throw 'GitHub returned the wrong release.' }
 
     foreach ($platform in $manifest.platforms.PSObject.Properties) {
         $entry = $platform.Value
@@ -26,14 +32,12 @@ try {
         }
         $id = $url.AbsolutePath.Substring($prefix.Length)
         if ($id -notmatch '^\d+$') { throw 'Invalid updater asset ID.' }
-        $download = & $GitHubCli api "repos/$Repository/releases/assets/$id" --jq .browser_download_url
-        if ($LASTEXITCODE -or !$download) { throw "Could not resolve updater asset $id." }
-        $downloadUrl = [uri]$download
-        if ($downloadUrl.Scheme -ne 'https' -or $downloadUrl.Host -ne 'github.com' -or
-            !$downloadUrl.AbsolutePath.StartsWith($expectedPath)) {
+        $asset = $release.assets | Where-Object { $_.id -eq $id }
+        if (!$asset -or $asset.state -ne 'uploaded') {
             throw "Updater asset $id does not belong to $Tag."
         }
-        $entry.url = $download
+        # GitHub assigns draft assets temporary download paths until publication.
+        $entry.url = "https://github.com$expectedPath$([uri]::EscapeDataString($asset.name))"
     }
 
     [IO.File]::WriteAllText($path, ($manifest | ConvertTo-Json -Depth 12))

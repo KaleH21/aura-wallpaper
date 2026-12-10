@@ -16,4 +16,6 @@ Generate a release key pair with `pnpm tauri signer generate --write-keys <priva
 
 Run **Signed Windows update** for the intended version. It bundles the media tools with the Windows x64 NSIS installer, signs the updater artifact, and prepares a GitHub release draft with the downloadable ZIP and `latest.json`. The updater manifest addresses the signed setup executable directly. Publish the release as latest in a public repository after reviewing the draft. Keep using the same signing key across releases because installed clients trust its public key. The updater signature and Windows Authenticode are separate.
 
+The updater URL step verifies the installer belongs to the draft release and writes the final tagged download URL. If this step fails after the ZIP is attached, run `scripts/set-updater-download-urls.ps1` against the existing draft to repair the manifest before publishing.
+
 Users on 0.1.1 and earlier install the first signed updater build manually. To verify an upgrade, install the updater-enabled version, publish a newer signed version, and use Settings to check, download, and install it. Local builds without an updater key or feed display the disabled state.
