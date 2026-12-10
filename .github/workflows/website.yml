@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   website:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       SITE_URL: ${{ vars.WEBSITE_SITE_URL || 'https://aura-ci.invalid' }}
       SITE_BASE: ${{ vars.WEBSITE_SITE_BASE || '/aura-ci/' }}
