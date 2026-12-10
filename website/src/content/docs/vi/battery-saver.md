@@ -1,19 +1,19 @@
 ---
 title: 'Tiết kiệm pin'
-description: 'Dùng cấu hình Eco để giải phóng trình phát hình nền động khi chạy bằng pin.'
+description: 'Dùng cấu hình Eco để tiếp tục phát hình nền động với video nhẹ hơn khi chạy bằng pin.'
 locale: vi
 slug: battery-saver
 updated: '2026-12-09'
 order: 10
 group: performance
-version: '0.1.0'
+version: '1.0.1'
 status: experimental
 ---
 
 ## Chọn Eco
 
-Mở Hiệu năng và chọn Eco. Khi Windows báo máy đang chạy bằng pin, Eco giải phóng trình phát hình nền.
+Mở Hiệu năng và chọn Tiết kiệm (Eco). Từ phiên bản 1.0.1, Eco tiếp tục phát hình nền động khi dùng pin với video tối đa 720p ở 15 FPS. Khi giải mã bằng CPU, mức tối đa giảm xuống 540p.
 
-## Khi cắm sạc lại
+## Tạm dừng hoặc dừng phát
 
-Lõi đánh giá lại cách phát khi điều kiện thay đổi. Lệnh tạm dừng, Game Mode và độ che màn hình vẫn có thể ảnh hưởng. Hành vi dùng pin đang được kiểm thử.
+Dùng khay hệ thống để tạm dừng hoặc dừng hình nền. Eco cũng giải phóng trình phát khi một ứng dụng toàn màn hình che desktop.

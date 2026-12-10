@@ -38,3 +38,7 @@ The earlier core process had previously opened its management window. The new co
 Clippy and the Rust and frontend suites passed. The native WorkerW test verified decoder reporting. The FFmpeg integration test inspected the actual Balanced, Eco and 540p outputs and checked cancellation before encoding.
 
 Website asset sizes and web audit status are tracked in the [website performance report](../website/docs/PERFORMANCE.md).
+
+## Windows 1.0.1 measurement plan
+
+Use the same local wallpaper and displays to compare MPV working set, private bytes and CPU across Eco, Balanced, Quality and Custom. Wait for encoding to finish, verify the playback position advances, and record whether MPV reports hardware decoding. Sample during a profile transition separately because background encoding has its own temporary cost. Measure the WebView with Details open and again after closing it. This release has no new interactive Windows RAM measurements yet.

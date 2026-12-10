@@ -142,6 +142,8 @@
   "stopped": "Đã dừng",
   "staticFallback": "Hình nền tĩnh dự phòng",
   "optimizing": "Đang tạo bản video nhẹ hơn",
+  "preparingPreview": "Đang chuẩn bị video xem trước…",
+  "previewUnavailable": "Không thể phát video xem trước",
   "seconds": "{{count}} giây",
   "offline": "Quản lý hình nền cục bộ trên Windows.",
   "version": "Phiên bản {{version}}",

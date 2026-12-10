@@ -18,6 +18,7 @@ pub struct Library {
     db: Mutex<Connection>,
     media_work: Mutex<()>,
     variant_work: Mutex<()>,
+    preview_work: Mutex<()>,
     root: PathBuf,
     tools: PathBuf,
 }
@@ -96,7 +97,7 @@ fn migrate(db: &mut Connection) -> Result<()> {
 
 impl Library {
     pub fn open(root: PathBuf, tools: PathBuf) -> Result<Self> {
-        for directory in ["media", "thumbs", "variants"] {
+        for directory in ["media", "thumbs", "variants", "previews"] {
             fs::create_dir_all(root.join(directory))?;
         }
         let mut db = Connection::open(root.join("library.sqlite3"))?;
@@ -105,6 +106,7 @@ impl Library {
             db: Mutex::new(db),
             media_work: Mutex::new(()),
             variant_work: Mutex::new(()),
+            preview_work: Mutex::new(()),
             root,
             tools,
         })
@@ -426,6 +428,19 @@ impl Library {
 
     pub fn tools(&self) -> &Path {
         &self.tools
+    }
+
+    pub fn preview(&self, id: i64) -> Result<PathBuf> {
+        let wallpaper = self.get(id)?;
+        if wallpaper.kind != "live" {
+            return Err(Error::InvalidInput);
+        }
+        let output = self.root.join("previews").join(format!("{id}.mp4"));
+        let _guard = self.preview_work.lock().map_err(|_| Error::Internal)?;
+        if !output.is_file() {
+            media::preview(&self.tools, &wallpaper.file_path, &output)?;
+        }
+        Ok(output)
     }
 
     pub fn optimize(&self, id: i64, width: u32, fps: u32) -> Result<()> {

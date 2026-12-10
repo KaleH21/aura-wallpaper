@@ -8,6 +8,7 @@
 - [ ] Verify actual static apply and restore across Windows versions. Static import, thumbnails, history and deduplication have automated coverage.
 - [x] Verify the native WorkerW proof of concept with MPV and a generated video on Windows build 26300.
 - [x] Verify automatic Eco playback on Windows and validate Balanced, Eco and 540p output through FFmpeg.
+- [ ] Verify Windows 1.0.1 preview playback and cleanup in packaged WebView2, seamless preparation when changing profile, and Eco playback on battery.
 - [ ] Measure software-decoder adaptation and RAM on low-end hardware.
 - [ ] Verify Explorer restart, battery, fullscreen, display topology and session notifications under interactive workloads.
 - [ ] Finish optimization cancellation and hardware-encoder selection.

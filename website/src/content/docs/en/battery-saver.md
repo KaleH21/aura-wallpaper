@@ -1,19 +1,19 @@
 ---
 title: 'Battery saving'
-description: 'Use the Eco profile to release live wallpaper playback while on battery.'
+description: 'Use the Eco profile to keep live wallpapers playing with a lighter video on battery.'
 locale: en
 slug: battery-saver
 updated: '2026-12-09'
 order: 10
 group: performance
-version: '0.1.0'
+version: '1.0.1'
 status: experimental
 ---
 
 ## Select Eco
 
-Open Performance and choose Eco. While Windows reports battery power, Eco releases the live player.
+Open Performance and choose Eco. From version 1.0.1, Eco keeps the live wallpaper playing on battery and uses a video up to 720p at 15 fps. For software decoding it reduces the target to 540p.
 
-## When power returns
+## Pause or stop playback
 
-The engine reevaluates playback when conditions change. Manual pause, Game Mode and fullscreen coverage can still affect the outcome. Battery behavior remains under preview testing.
+Use the tray to pause or stop the wallpaper. Eco also releases the player when a fullscreen app covers the desktop.

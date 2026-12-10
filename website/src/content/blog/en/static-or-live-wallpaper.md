@@ -16,4 +16,4 @@ If you spend time on a clean desktop or a secondary display, a slow-moving video
 
 ## Test the profile that fits your routine
 
-In AuraWallpaper, open Performance and choose Balanced for a first comparison. Close the management window separately to observe the effect of releasing the WebView. Choose Eco if you want playback released on battery. Before a game, toggle Game Mode from Performance or the tray and test the behavior on your own system.
+In AuraWallpaper, open Performance and choose Balanced for a first comparison. Close the management window to observe the effect of releasing the WebView. Choose Eco to keep playback running at a lower resolution and frame rate on battery. Before a game, toggle Game Mode from Performance or the tray and check the effect on your system.

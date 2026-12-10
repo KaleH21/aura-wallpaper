@@ -1,8 +1,8 @@
 # Architecture
 
-AuraWallpaper targets Windows 10 and 11 x64. Tauri hosts the React management window and the persistent tray. Rust owns SQLite, input validation, file storage, Windows integration and media processes. The UI uses typed IPC and a narrowly scoped asset protocol for local thumbnails. SQLite stores metadata under the application data directory.
+AuraWallpaper targets Windows 10 and 11 x64. Tauri hosts the React management window and the persistent tray. Rust owns SQLite, input validation, file storage, Windows integration and media processes. The UI uses typed IPC and a scoped asset protocol for generated thumbnails and previews. SQLite stores metadata under the application data directory.
 
-The management window uses shared responsive layout and theme styles. Discovery, playlists, performance, and wallpaper details are loaded on demand. The library retains its displayed results during a filter request and uses paged IPC responses. The detail dialog previews the cached thumbnail and reports completion after the desktop command returns.
+The management window uses shared responsive layout and theme styles. Discovery, playlists, performance, and wallpaper details are loaded on demand. The library retains its displayed results during a filter request and uses paged IPC responses. The detail dialog shows the cached thumbnail while Rust creates or loads a muted H.264 preview of up to 10 seconds at 640×360 and 15 fps. Closing the dialog unloads the preview.
 
 Startup reuses the bundled app icon while the preferences request and the first library request settle. The workspace replaces the startup screen after at most 1.2 seconds of waiting, so a slow request can finish in the existing page state. The animation runs in CSS and follows the system reduced-motion preference. Settings is loaded on demand.
 
@@ -10,9 +10,9 @@ Static wallpaper uses IDesktopWallpaper. A live session owns a native child surf
 
 WorkerW selection checks Explorer ownership and client bounds for the target monitor. Fullscreen detection excludes AuraWallpaper's own windows.
 
-A small native window receives power, session and display changes while the main window is closed. The Rust event loop owns MPV hosts and releases them when the desktop is unavailable. Foreground coverage and player liveness are sampled while live playback is configured.
+A small native window receives power, session and display changes while the main window is closed. Closing the management window destroys its WebView and retains the tray engine. The explicit exit command stops playback and releases native resources. The Rust event loop owns MPV hosts and releases them when the desktop is unavailable. Foreground coverage and player liveness are sampled while live playback is configured.
 
-Balanced and Eco resolve a bounded playback source before creating MPV. One background encoder creates and caches missing variants. The static wallpaper remains visible during preparation. A short MPV IPC probe checks the selected decoder and reduces the target when MPV uses software decoding. The engine cancels automatic encoding when there is no active request for the variant.
+All four profiles resolve playback sources against their configured limits. One background encoder creates and caches missing desktop variants. An active session keeps its current video while the replacement is prepared. A new session uses the static fallback until it has a suitable source. MPV uses D3D11VA when available, limits packet buffering and software decoder threads, and skips audio tracks. A short IPC probe checks the decoder and reduces the Eco and Balanced targets for software decoding. The engine cancels automatic encoding when there is no active request for the variant. Eco continues playback on battery and releases the player during fullscreen coverage.
 
 Windows integration must be verified on a real desktop session before release. See [Tauri](https://v2.tauri.app/), [MPV](https://mpv.io/manual/stable/), [FFmpeg](https://ffmpeg.org/documentation.html), and [Win32](https://learn.microsoft.com/en-us/windows/win32/).
 

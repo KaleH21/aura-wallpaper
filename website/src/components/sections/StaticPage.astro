@@ -73,8 +73,6 @@ if (page !== 'home' && page !== 'release-prep') schema.push({
       {page === 'changelog' && (
         <div class="stack">
           {releases.filter((release) => release.releaseNotes).map((release) => <article class="panel changelog"><h2>{release.version} · {releasePlatforms[release.platform]} {release.architecture}</h2>{release.publishedAt && <p><time datetime={release.publishedAt}>{release.publishedAt}</time></p>}<p>{release.releaseNotes?.[locale]}</p></article>)}
-          <article class="panel changelog"><h2>{vi ? 'Chưa phát hành' : 'Unreleased'}</h2><p>{vi ? 'Balanced và Eco tự chuẩn bị video nhỏ hơn và giảm mục tiêu khi giải mã bằng CPU. Balanced giải phóng trình phát khi màn hình bị che liên tục. Đã sửa tùy chọn chọn luồng âm thanh của MPV.' : 'Balanced and Eco automatically prepare smaller videos and lower targets for software decoding. Balanced releases the player after sustained fullscreen coverage. MPV audio-track selection was corrected.'}</p></article>
-          <article class="panel changelog"><h2>0.1.0 {vi ? 'thử nghiệm nội bộ' : 'internal preview'}</h2><p>{vi ? 'Bản thử nghiệm có thư viện song ngữ, SQLite, hình nền tĩnh, trình phát MPV, lịch ngày đêm, tải HTTPS và bảng Hiệu năng. Bộ cài NSIS chưa ký đã được kiểm thử cài và gỡ trên máy thử nghiệm.' : 'The preview introduced the bilingual library, SQLite, static wallpaper, MPV playback, day/night scheduling, HTTPS transfers and Performance. An unsigned NSIS installer passed installation and removal smoke tests.'}</p></article>
         </div>
       )}
       {page === 'about' && <div class="prose">

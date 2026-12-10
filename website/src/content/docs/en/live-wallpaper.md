@@ -14,7 +14,7 @@ status: experimental
 
 The 1.0.0 Windows installer includes MPV, FFmpeg and FFprobe. Import a supported video such as MP4, open Details, and apply it to the desired display.
 
-For 0.1.x base installers, upgrade to the bundled Windows release to get the video tools.
+From version 1.0.1, Details plays a short, muted preview. Close the window to keep the wallpaper playing from the tray.
 
 ## Static fallback
 

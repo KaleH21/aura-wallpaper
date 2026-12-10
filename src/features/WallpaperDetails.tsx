@@ -4,6 +4,41 @@ import { Check, Monitor as DisplayIcon, Sparkles, X } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { desktop, errorText, imageUrl, type Monitor, type Wallpaper } from '../services/desktop'
 
+function LivePreview({ id, name, poster }: { id: number; name: string; poster: string }) {
+  const { t } = useTranslation()
+  const [src, setSrc] = useState<string>()
+  const [failed, setFailed] = useState(false)
+  const video = useRef<HTMLVideoElement>(null)
+  const [autoplay] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+
+  useEffect(() => {
+    let active = true
+    void desktop.preview(id).then(url => { if (active) setSrc(url) }, () => {
+      if (active) setFailed(true)
+    })
+    return () => { active = false }
+  }, [id])
+
+  useEffect(() => {
+    const element = video.current
+    return () => {
+      if (element?.hasAttribute('src')) {
+        element.pause()
+        element.removeAttribute('src')
+        element.load()
+      }
+    }
+  }, [src, failed])
+
+  return <>
+    {src && !failed
+      ? <video ref={video} className="dialog-image" src={src} poster={poster} aria-label={name}
+          autoPlay={autoplay} muted loop playsInline controls preload="metadata" onError={() => setFailed(true)} />
+      : <img className="dialog-image" src={poster} alt={name} decoding="async" />}
+    {(!src || failed) && <p className="muted" role="status">{t(failed ? 'previewUnavailable' : 'preparingPreview')}</p>}
+  </>
+}
+
 export default function WallpaperDetails({ item, close }: { item: Wallpaper; close: () => void }) {
   const { t } = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -35,7 +70,9 @@ export default function WallpaperDetails({ item, close }: { item: Wallpaper; clo
         <Button size="icon" variant="ghost" aria-label={t('close')} title={t('close')} onClick={() => dialog.current?.close()}><X /></Button>
       </div>
       <div className="dialog-body">
-        <img className="dialog-image" src={imageUrl(item)} alt={item.name} decoding="async" />
+        {item.kind === 'live'
+          ? <LivePreview key={item.id} id={item.id} name={item.name} poster={imageUrl(item)} />
+          : <img className="dialog-image" src={imageUrl(item)} alt={item.name} decoding="async" />}
         {item.description && <p>{item.description}</p>}
         <dl className="details-meta">
           <div><dt>{t('resolution')}</dt><dd>{item.width} × {item.height}</dd></div>

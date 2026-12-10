@@ -293,7 +293,6 @@ fn tick(app: &AppHandle) -> Result<()> {
     let name = profile(&library)?;
     let eco = name == "eco";
     let balanced = name == "balanced";
-    let limited = eco || balanced;
     let target = limits(&library, &name)?;
     let reconfigure = system_events::displays_changed();
     let available = if reconfigure {
@@ -301,7 +300,6 @@ fn tick(app: &AppHandle) -> Result<()> {
     } else {
         None
     };
-    let battery = player::on_battery();
     let paused = controls.paused.load(Ordering::Relaxed);
     let game = controls.game.load(Ordering::Relaxed);
     let mut pending = Vec::new();
@@ -335,13 +333,7 @@ fn tick(app: &AppHandle) -> Result<()> {
             let policy = if balanced && covered_for >= std::time::Duration::from_secs(15) {
                 player::Policy::Release
             } else {
-                player::policy(
-                    paused,
-                    game || system_events::blocked(),
-                    covered,
-                    eco,
-                    battery,
-                )
+                player::policy(paused, game || system_events::blocked(), covered, eco)
             };
             let target = match (session.software_decode, name.as_str()) {
                 (true, "balanced") => variants::BALANCED_SOFTWARE,
@@ -361,22 +353,22 @@ fn tick(app: &AppHandle) -> Result<()> {
                     library.best_variant(request.id, target.width, target.fps)?
                 {
                     Some(path)
-                } else if !limited || target.fits(width, height, session.desired.fps) {
+                } else if target.fits(width, height, session.desired.fps) {
                     Some(session.desired.source.clone())
                 } else {
                     None
                 };
-                let Some(source) = source else {
+                if let Some(source) = source {
+                    session.select_source(source);
+                } else {
                     let failed = session.failed_variant == Some(target);
                     session.waiting_for_variant(failed);
                     if !failed && !pending.contains(&request) {
                         pending.push(request);
                     }
-                    continue;
-                };
-                session.select_source(Some(source));
+                }
             }
-            if let Err(error) = session.tick(library.tools(), policy, eco, limited) {
+            if let Err(error) = session.tick(library.tools(), policy) {
                 let _ = desktop::apply(
                     &session.desired.fallback,
                     &session.desired.target,
@@ -451,6 +443,13 @@ fn set_profile(app: AppHandle, name: String) -> Result<()> {
         }
     });
     tick(&app)
+}
+
+#[tauri::command]
+async fn wallpaper_preview(app: AppHandle, id: i64) -> Result<PathBuf> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<Library>().preview(id))
+        .await
+        .map_err(|_| Error::Internal)?
 }
 
 #[tauri::command]
@@ -571,6 +570,7 @@ pub fn run() -> tauri::Result<()> {
             restore_wallpaper,
             playback,
             optimize_wallpaper,
+            wallpaper_preview,
             set_profile,
             set_custom_target,
             dashboard,
@@ -599,6 +599,8 @@ pub fn run() -> tauri::Result<()> {
             let library = Library::open(root.clone(), tools)?;
             app.asset_protocol_scope()
                 .allow_directory(root.join("thumbs"), true)?;
+            app.asset_protocol_scope()
+                .allow_directory(root.join("previews"), false)?;
             schedule::refresh(&library)?;
             daynight::reset(daynight::load(&library)?);
             app.manage(library);
@@ -611,6 +613,13 @@ pub fn run() -> tauri::Result<()> {
                 }
             });
             let open = MenuItem::with_id(app, "open", "Open AuraWallpaper", true, None::<&str>)?;
+            let close = MenuItem::with_id(
+                app,
+                "close",
+                "Close window and keep playing",
+                true,
+                None::<&str>,
+            )?;
             let pause = MenuItem::with_id(app, "pause", "Pause Wallpaper", true, None::<&str>)?;
             let resume = MenuItem::with_id(app, "resume", "Resume Wallpaper", true, None::<&str>)?;
             let stop = MenuItem::with_id(app, "stop", "Stop Wallpaper", true, None::<&str>)?;
@@ -619,11 +628,12 @@ pub fn run() -> tauri::Result<()> {
             let game = MenuItem::with_id(app, "game", "Toggle Game Mode", true, None::<&str>)?;
             let eco = MenuItem::with_id(app, "eco", "Enable Eco Mode", true, None::<&str>)?;
             let next = MenuItem::with_id(app, "next", "Next Wallpaper", true, None::<&str>)?;
-            let exit = MenuItem::with_id(app, "exit", "Exit", true, None::<&str>)?;
+            let exit =
+                MenuItem::with_id(app, "exit", "Exit and stop wallpaper", true, None::<&str>)?;
             let menu = Menu::with_items(
                 app,
                 &[
-                    &open, &pause, &resume, &stop, &previous, &next, &game, &eco, &exit,
+                    &open, &close, &pause, &resume, &stop, &previous, &next, &game, &eco, &exit,
                 ],
             )?;
             let mut tray = TrayIconBuilder::new()
@@ -632,6 +642,11 @@ pub fn run() -> tauri::Result<()> {
                 .on_menu_event(|app, event| match event.id().as_ref() {
                     "open" => {
                         let _ = show(app);
+                    }
+                    "close" => {
+                        if let Some(window) = app.get_webview_window("main") {
+                            let _ = window.close();
+                        }
                     }
                     "pause" | "resume" | "stop" | "game" => {
                         let _ = playback(app.clone(), event.id().as_ref().to_owned());

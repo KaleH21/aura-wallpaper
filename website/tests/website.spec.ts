@@ -159,3 +159,16 @@ test('release page never links a missing local installer', async ({
     await expect(page.getByText('Public release pending')).toBeVisible()
   }
 })
+
+test('public downloads and changelogs hide earlier previews in both languages', async ({
+  page,
+}) => {
+  for (const locale of ['', 'vi/']) {
+    await page.goto(`./${locale}download/`)
+    await expect(
+      page.locator('main a[href*="/downloads/"][href*="/0."]'),
+    ).toHaveCount(0)
+    await page.goto(`./${locale}changelog/`)
+    await expect(page.getByRole('heading', { name: /^0\./ })).toHaveCount(0)
+  }
+})

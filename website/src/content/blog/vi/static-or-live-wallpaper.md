@@ -16,4 +16,4 @@ Nếu thường nhìn desktop trống hoặc dùng màn hình phụ, video chuy�
 
 ## Thử cấu hình phù hợp với thói quen
 
-Trong AuraWallpaper, mở Hiệu năng và thử Balanced trước. Đóng riêng cửa sổ quản lý để quan sát tác động khi WebView được giải phóng. Chọn Eco nếu muốn giải phóng trình phát khi dùng pin. Trước khi chơi game, bật Game Mode từ Hiệu năng hoặc khay hệ thống rồi kiểm tra trên máy của bạn.
+Trong AuraWallpaper, mở Hiệu năng và thử Cân bằng trước. Đóng cửa sổ quản lý để quan sát tác động khi WebView được giải phóng. Chọn Eco để tiếp tục phát với độ phân giải và tốc độ khung hình thấp hơn khi dùng pin. Trước khi chơi game, bật Game Mode từ Hiệu năng hoặc khay hệ thống rồi kiểm tra trên máy của bạn.

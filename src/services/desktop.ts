@@ -55,6 +55,7 @@ export const desktop = {
   apply: (id: number, monitor: string, scaling: string) => invoke<void>('apply_wallpaper', { id, monitor, scaling }),
   restore: (monitor: string) => invoke<void>('restore_wallpaper', { monitor }),
   optimize: (id: number) => invoke<void>('optimize_wallpaper', { id }),
+  preview: async (id: number) => convertFileSrc(await invoke<string>('wallpaper_preview', { id })),
   monitors: () => invoke<Monitor[]>('list_monitors'),
   dashboard: () => invoke<Dashboard>('dashboard'),
   playback: (action: string) => invoke<void>('playback', { action }),

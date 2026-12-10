@@ -73,14 +73,7 @@ struct Player {
 }
 
 impl Player {
-    fn start(
-        tools: &Path,
-        input: &Path,
-        monitor: &Monitor,
-        scaling: &str,
-        audio: bool,
-        limited: bool,
-    ) -> Result<Self> {
+    fn start(tools: &Path, input: &Path, monitor: &Monitor, scaling: &str) -> Result<Self> {
         let host = Host::create(monitor)?;
         let job = Job::new()?;
         let pipe = format!(
@@ -103,21 +96,14 @@ impl Player {
                 "--no-osc", "--load-scripts=no", "--sid=no", "--no-ytdl", "--load-unsafe-playlists=no",
                 "--demuxer=lavf", "--demuxer-lavf-o=protocol_whitelist=file,format_whitelist=%21%mov,matroska,webm,gif",
                 "--loop-file=inf", "--mute=yes", "--vo=gpu", "--gpu-api=d3d11", "--hwdec=d3d11va",
-                "--video-sync=audio", "--no-resume-playback"])
-            .arg(if audio { "--aid=auto" } else { "--aid=no" })
+                "--video-sync=audio", "--no-resume-playback", "--aid=no",
+                "--demuxer-max-bytes=8MiB", "--demuxer-max-back-bytes=0",
+                "--demuxer-readahead-secs=1", "--vd-lavc-threads=2"])
             .arg(format!("--wid={}", host.id()))
             .arg(format!("--input-ipc-server={pipe}"))
             .arg(format!("--keepaspect={aspect}"))
             .arg(format!("--panscan={pan}"))
             .arg(format!("--video-unscaled={unscaled}"));
-        if limited {
-            command.args([
-                "--demuxer-max-bytes=8MiB",
-                "--demuxer-max-back-bytes=0",
-                "--demuxer-readahead-secs=1",
-                "--vd-lavc-threads=2",
-            ]);
-        }
         let mut child = command
             .arg("--")
             .arg(input)
@@ -130,22 +116,19 @@ impl Player {
             let _ = child.wait();
             return Err(error);
         }
-        let decoder_report = limited.then(|| {
-            let (send, report) = mpsc::sync_channel(1);
-            let pipe = pipe.clone();
-            std::thread::spawn(move || {
-                if let Some(hardware) = probe_decoder(&pipe) {
-                    let _ = send.send(hardware);
-                }
-            });
-            report
+        let (send, report) = mpsc::sync_channel(1);
+        let probe_pipe = pipe.clone();
+        std::thread::spawn(move || {
+            if let Some(hardware) = probe_decoder(&probe_pipe) {
+                let _ = send.send(hardware);
+            }
         });
         Ok(Self {
             child,
             _job: job,
             host,
             pipe,
-            decoder_report,
+            decoder_report: Some(report),
         })
     }
 
@@ -281,8 +264,8 @@ pub enum Policy {
     Release,
 }
 
-pub fn policy(paused: bool, game: bool, fullscreen: bool, eco: bool, battery: bool) -> Policy {
-    if game || (eco && (fullscreen || battery)) {
+pub fn policy(paused: bool, game: bool, fullscreen: bool, eco: bool) -> Policy {
+    if game || (eco && fullscreen) {
         Policy::Release
     } else if paused || fullscreen {
         Policy::Hold
@@ -315,6 +298,7 @@ pub struct Session {
     retry_at: Instant,
     started_at: Option<Instant>,
     selected_source: Option<PathBuf>,
+    variant_status: Option<Status>,
     covered_since: Option<Instant>,
     pub software_decode: bool,
     pub failed_variant: Option<crate::variants::Target>,
@@ -330,6 +314,7 @@ impl Session {
             retry_at: Instant::now(),
             started_at: None,
             selected_source: None,
+            variant_status: None,
             covered_since: None,
             software_decode: false,
             failed_variant: None,
@@ -337,7 +322,7 @@ impl Session {
     }
 
     pub fn status(&self) -> Status {
-        self.status
+        self.variant_status.unwrap_or(self.status)
     }
 
     pub fn player_id(&self) -> Option<u32> {
@@ -367,30 +352,33 @@ impl Session {
     }
 
     pub fn change_profile(&mut self) {
-        self.select_source(None);
-        self.software_decode = false;
         self.failed_variant = None;
+        self.failures = 0;
+        self.retry_at = Instant::now();
     }
 
-    pub fn select_source(&mut self, source: Option<PathBuf>) {
-        if self.selected_source != source {
+    pub fn select_source(&mut self, source: PathBuf) {
+        self.variant_status = None;
+        if self.selected_source.as_ref() != Some(&source) {
             self.release();
-            self.selected_source = source;
+            self.selected_source = Some(source);
             self.failures = 0;
             self.retry_at = Instant::now();
         }
     }
 
     pub fn waiting_for_variant(&mut self, failed: bool) {
-        self.select_source(None);
-        self.status = if failed {
+        self.variant_status = Some(if failed {
             Status::Error
         } else {
             Status::Optimizing
-        };
+        });
     }
 
-    pub fn tick(&mut self, tools: &Path, intent: Policy, eco: bool, limited: bool) -> Result<()> {
+    pub fn tick(&mut self, tools: &Path, intent: Policy) -> Result<()> {
+        if intent != Policy::Play {
+            self.variant_status = None;
+        }
         if self
             .player
             .as_mut()
@@ -411,7 +399,7 @@ impl Session {
                 Ok(())
             }
             Policy::Hold => {
-                if self.player.is_none() && self.status == Status::Optimizing {
+                if self.player.is_none() {
                     self.status = Status::Paused;
                 }
                 if matches!(self.status, Status::Playing | Status::Loading) {
@@ -443,14 +431,7 @@ impl Session {
                     return Ok(());
                 };
                 self.status = Status::Loading;
-                match Player::start(
-                    tools,
-                    source,
-                    &self.desired.monitor,
-                    &self.desired.scaling,
-                    !eco,
-                    limited,
-                ) {
+                match Player::start(tools, source, &self.desired.monitor, &self.desired.scaling) {
                     Ok(player) => {
                         self.player = Some(player);
                         self.started_at = Some(Instant::now());
@@ -520,8 +501,7 @@ mod tests {
                 .into_iter()
                 .find(|monitor| monitor.primary)
                 .ok_or(crate::error::Error::DesktopUnavailable)?;
-            // Exercise Balanced's audio-track option. The player remains muted at startup.
-            let mut player = Player::start(&tools, &input, &monitor, "fill", true, true)
+            let mut player = Player::start(&tools, &input, &monitor, "fill")
                 .expect("Native MPV host creation failed");
             let until = Instant::now() + Duration::from_secs(4);
             use windows::Win32::UI::WindowsAndMessaging::{
@@ -599,9 +579,9 @@ mod tests {
 
     #[test]
     fn policy_prioritizes_releasing_resources() {
-        assert!(policy(true, true, false, false, false) == Policy::Release);
-        assert!(policy(false, false, false, true, true) == Policy::Release);
-        assert!(policy(false, false, true, false, false) == Policy::Hold);
-        assert!(policy(false, false, false, false, false) == Policy::Play);
+        assert!(policy(true, true, false, false) == Policy::Release);
+        assert!(policy(false, false, true, true) == Policy::Release);
+        assert!(policy(false, false, true, false) == Policy::Hold);
+        assert!(policy(false, false, false, true) == Policy::Play);
     }
 }

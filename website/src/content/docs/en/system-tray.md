@@ -12,8 +12,8 @@ status: available
 
 ## Close or reopen the window
 
-Closing the management window leaves the Rust core and tray running. Open AuraWallpaper from the tray to return to the library.
+Use the window's close button or choose **Close window and keep playing** from the tray. Open AuraWallpaper from the tray to return to the library.
 
 ## Control playback and exit
 
-The tray provides Pause, Resume, Stop, Game Mode, Eco, and playlist actions. Select Exit to close the app and release the live player.
+The tray provides Pause, Resume, Stop, Game Mode, Eco, and playlist actions. Select **Exit and stop wallpaper** to stop playback and exit the background process.

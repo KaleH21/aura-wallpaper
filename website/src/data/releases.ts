@@ -28,16 +28,18 @@ const releaseAssets = await loadReleases(
   resolve(websiteRoot, 'src/data/releases.json'),
   resolve(websiteRoot, 'public/downloads'),
 )
-export const releases = (releaseAssets as Release[]).toSorted((a, b) => {
-  const [aCore, aPrerelease] = a.version.split('-', 2)
-  const [bCore, bPrerelease] = b.version.split('-', 2)
-  return (
-    collator.compare(bCore, aCore) ||
-    Number(Boolean(aPrerelease)) - Number(Boolean(bPrerelease)) ||
-    collator.compare(b.version, a.version) ||
-    (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')
-  )
-})
+export const releases = (releaseAssets as Release[])
+  .filter(({ version }) => Number(version.split('.')[0]) >= 1)
+  .toSorted((a, b) => {
+    const [aCore, aPrerelease] = a.version.split('-', 2)
+    const [bCore, bPrerelease] = b.version.split('-', 2)
+    return (
+      collator.compare(bCore, aCore) ||
+      Number(Boolean(aPrerelease)) - Number(Boolean(bPrerelease)) ||
+      collator.compare(b.version, a.version) ||
+      (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')
+    )
+  })
 
 export const featuredRelease =
   releases.find(

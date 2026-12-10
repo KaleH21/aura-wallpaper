@@ -10,7 +10,10 @@ vi.mock('../services/desktop', async importOriginal => {
   const real = await importOriginal<typeof import('../services/desktop')>()
   return {
     ...real, imageUrl: () => '/sample.jpg',
-    desktop: { ...real.desktop, list: vi.fn(), favorite: vi.fn(), apply: vi.fn(), preferences: vi.fn() },
+    desktop: {
+      ...real.desktop, list: vi.fn(), favorite: vi.fn(), apply: vi.fn(), preferences: vi.fn(),
+      monitors: vi.fn(), preview: vi.fn(),
+    },
   }
 })
 
@@ -29,6 +32,7 @@ async function mockWorkspace() {
   vi.mocked(desktop.preferences).mockResolvedValue({ theme: 'dark', language: 'en', autostart: false })
   vi.mocked(desktop.list).mockResolvedValue([sample])
   vi.mocked(desktop.apply).mockResolvedValue()
+  vi.mocked(desktop.monitors).mockResolvedValue([])
 }
 
 async function setup() {
@@ -69,6 +73,29 @@ test('applies the featured wallpaper through the desktop service', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Apply wallpaper' }))
   expect(desktop.apply).toHaveBeenCalledWith(7, '', 'fill')
   expect(await screen.findByText('Wallpaper applied')).toBeTruthy()
+})
+
+test('loads a muted live preview only in Details and unloads it when closed', async () => {
+  await mockWorkspace()
+  vi.mocked(desktop.list).mockResolvedValue([{ ...sample, kind: 'live' }])
+  vi.mocked(desktop.preview).mockResolvedValue('/preview.mp4')
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+  vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {})
+  try {
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Violet Divide' })
+    expect(desktop.preview).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }))
+    const video = await screen.findByLabelText('Violet Divide')
+    expect(video).toBeInstanceOf(HTMLVideoElement)
+    expect(video.getAttribute('src')).toBe('/preview.mp4')
+    expect(video.hasAttribute('autoplay')).toBe(false)
+    expect((video as HTMLVideoElement).muted).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await vi.waitFor(() => expect(video.hasAttribute('src')).toBe(false))
+  } finally {
+    vi.restoreAllMocks()
+  }
 })
 
 test('filters the library by favorites through IPC', async () => {

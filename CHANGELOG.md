@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- Preview live wallpapers in Details with a short, muted video and reduced-motion support.
+- Keep the active video playing while preparing a replacement for a different profile. Keep Eco playback active on battery.
+- Bound video size, frame rate, packet buffering and software decoder threads across the four profiles. Skip audio decoding for wallpaper playback.
+- Clarify the tray command that exits Aura and stops playback. Closing the management window releases WebView2 while the tray engine keeps playing.
+- Hide releases below 1.0.0 from the public downloads and changelog.
+
 ## 1.0.0
 
 - Bundle MPV, FFmpeg and FFprobe in the Windows installer for live wallpapers.

@@ -1,5 +1,8 @@
 use crate::error::{Error, Result};
-use crate::{player::Job, variants};
+use crate::{
+    player::Job,
+    variants::{self, Target},
+};
 use serde_json::Value;
 use std::{
     ffi::{OsStr, OsString},
@@ -177,6 +180,32 @@ pub fn optimize(
     fps: u32,
     cancel: Option<&AtomicBool>,
 ) -> Result<()> {
+    encode_variant(tools, input, output, Target { width, fps }, false, cancel)
+}
+
+pub fn preview(tools: &Path, input: &Path, output: &Path) -> Result<()> {
+    encode_variant(
+        tools,
+        input,
+        output,
+        Target {
+            width: 640,
+            fps: 15,
+        },
+        true,
+        None,
+    )
+}
+
+fn encode_variant(
+    tools: &Path,
+    input: &Path,
+    output: &Path,
+    target: Target,
+    preview: bool,
+    cancel: Option<&AtomicBool>,
+) -> Result<()> {
+    let Target { width, fps } = target;
     if !(640..=3840).contains(&width) || !(15..=60).contains(&fps) {
         return Err(Error::InvalidInput);
     }
@@ -192,6 +221,9 @@ pub fn optimize(
         "2",
     ]);
     safe_input(&mut argv, input);
+    if preview {
+        argv.extend(args(&["-t", "10", "-maxrate", "600k", "-bufsize", "600k"]));
+    }
     let height = width * 9 / 16;
     // Drop excess frames before scaling. Unknown source FPS uses the profile limit.
     let filter = format!("fps='if(gt(source_fps,0),min({fps},source_fps),{fps})',scale='min({width},iw)':'min({height},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2");
@@ -219,7 +251,7 @@ pub fn optimize(
         tools,
         "ffmpeg",
         &argv,
-        Duration::from_secs(900),
+        Duration::from_secs(if preview { 30 } else { 900 }),
         true,
         cancel,
     )
@@ -278,6 +310,17 @@ mod tests {
             let cancel = AtomicBool::new(true);
             assert!(optimize(&tools, &source, &output, 1280, 15, Some(&cancel)).is_err());
             assert!(!output.exists());
+            preview(&tools, &source, &output)?;
+            let clip = inspect(&tools, &output)?;
+            assert_eq!(clip.codec.as_deref(), Some("h264"));
+            assert!(Target {
+                width: 640,
+                fps: 15
+            }
+            .fits(clip.width, clip.height, clip.fps));
+            assert!(clip
+                .duration
+                .is_some_and(|seconds| seconds > 0.0 && seconds <= 10.0));
             Ok(())
         })();
         for path in [&source, &output, &output.with_extension("part.mp4")] {

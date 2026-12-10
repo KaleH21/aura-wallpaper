@@ -16,4 +16,4 @@ Confirm WebView2 Runtime is installed. Check the tray before starting a second c
 
 ## Video does not play
 
-Check the required media tools, then open Performance and confirm playback is not paused by Game Mode, Eco battery policy or fullscreen coverage. Try a known local H.264 MP4 and confirm the target display.
+Check the required media tools, then open Performance to check whether Aura is preparing a playback variant or whether Game Mode or fullscreen coverage is interrupting playback. Try a known local H.264 MP4 and confirm the target display.

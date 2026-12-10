@@ -16,4 +16,4 @@ Kiểm tra đã cài WebView2 Runtime. Xem khay hệ thống trước khi chạy
 
 ## Video không phát
 
-Kiểm tra công cụ media, rồi mở Hiệu năng để xem Game Mode, chính sách pin Eco hoặc ứng dụng toàn màn hình có đang chặn phát không. Thử một tệp MP4 H.264 cục bộ đã biết và kiểm tra màn hình đích.
+Kiểm tra công cụ media, rồi mở Hiệu năng để xem Aura đang tạo bản video nhẹ hơn hay Game Mode hoặc một ứng dụng toàn màn hình đang gián đoạn phát. Thử một tệp MP4 H.264 cục bộ đã biết và kiểm tra màn hình đích.

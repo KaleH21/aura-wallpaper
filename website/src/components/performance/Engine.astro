@@ -8,12 +8,12 @@ const scenarios = vi ? [
   ['Desktop hiển thị', 'Phát', 'Hình nền động có thể phát trên các màn hình đã chọn khi chính sách hiện tại cho phép. Khi màn hình hiển thị trở lại, lõi sẽ đánh giá lại và có thể tiếp tục phát.'],
   ['Ứng dụng toàn màn hình', 'Tạm dừng hoặc giải phóng', 'Khi cửa sổ trước che màn hình, trình phát tạm dừng. Eco giải phóng ngay, còn Balanced giải phóng sau 15 giây bị che liên tục.'],
   ['Game Mode', 'Giải phóng trình phát', 'Bật thủ công trong Hiệu năng hoặc khay hệ thống. Tắt để trở về chính sách phát theo cấu hình.'],
-  ['Dùng pin với Eco', 'Giải phóng trình phát', 'Chuyển sang Eco để áp dụng chính sách tiết kiệm khi dùng pin. Cấu hình khác tiếp tục tuân theo các điều kiện phát thông thường.'],
+  ['Dùng pin với Eco', 'Phát video nhẹ hơn', 'Eco giữ hình nền động trên pin và giới hạn độ phân giải cùng tốc độ khung hình.'],
 ] : [
   ['Desktop visible', 'Play', 'Live wallpaper can play on the selected displays when current policy allows it. When the desktop is visible again, the core reevaluates playback and can resume.'],
   ['Fullscreen coverage', 'Pause or release', 'A foreground window covering the display pauses the player. Eco releases it immediately, and Balanced releases it after 15 seconds of sustained coverage.'],
   ['Game Mode', 'Release the player', 'Toggle Game Mode manually from Performance or the tray. Turn it off to return to normal playback policy.'],
-  ['On battery with Eco', 'Release the player', 'Choose Eco to release the live player on battery. Other profiles continue to follow their usual playback conditions.'],
+  ['On battery with Eco', 'Play a lighter video', 'Eco keeps the live wallpaper on battery and limits resolution and frame rate.'],
 ]
 const nodes = vi ? ['Giao diện Tauri', 'Lõi Rust', 'Trình phát MPV'] : ['Tauri interface', 'Rust core', 'MPV player']
 ---

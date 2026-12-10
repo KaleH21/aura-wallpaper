@@ -143,6 +143,8 @@
   "stopped": "Stopped",
   "staticFallback": "Static fallback",
   "optimizing": "Preparing a lighter wallpaper",
+  "preparingPreview": "Preparing video preview…",
+  "previewUnavailable": "Video preview unavailable",
   "seconds": "{{count}} s",
   "offline": "Local wallpaper management for Windows.",
   "version": "Version {{version}}",

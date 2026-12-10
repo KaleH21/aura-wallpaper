@@ -12,8 +12,8 @@ status: available
 
 ## Đóng hoặc mở lại cửa sổ
 
-Đóng cửa sổ quản lý vẫn giữ lõi Rust và khay hệ thống chạy. Mở AuraWallpaper từ khay để vào lại thư viện.
+Bấm nút đóng cửa sổ hoặc chọn **Close window and keep playing** ở khay hệ thống để giữ hình nền phát. Mở AuraWallpaper từ khay để vào lại thư viện.
 
 ## Điều khiển và thoát
 
-Menu khay có Tạm dừng, Tiếp tục, Dừng, Game Mode, Eco và các lệnh danh sách phát. Chọn Thoát để đóng ứng dụng và giải phóng trình phát.
+Menu khay có Tạm dừng, Tiếp tục, Dừng, Game Mode, Eco và các lệnh danh sách phát. Chọn **Exit and stop wallpaper** để dừng hình nền và thoát tiến trình nền.
