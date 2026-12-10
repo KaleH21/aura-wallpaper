@@ -10,6 +10,7 @@ import i18n, { systemLanguage } from '../i18n'
 import logo from '../../src-tauri/icons/icon.png'
 import { version } from '../../src-tauri/tauri.conf.json'
 import { useUpdates } from '../features/useUpdates'
+import { UpdateNotifications } from '../features/UpdateNotifications'
 
 const Discovery = lazy(() => import('../features/Discovery'))
 const Playlists = lazy(() => import('../features/Playlists'))
@@ -173,9 +174,12 @@ export function App() {
       <header className="toolbar">
         <label className="search"><Search /><input type="search" value={query} placeholder={t('search')} aria-label={t('search')}
           onChange={event => { if (!showLibrary) navigate('library'); resetOffset(); setQuery(event.target.value) }} /></label>
-        <Button disabled={Boolean(busy)} aria-busy={busy === 'import'} onClick={importWallpapers}>
-          <Plus data-icon="inline-start" />{t('import')}
-        </Button>
+        <div className="toolbar-actions">
+          <Button disabled={Boolean(busy)} aria-busy={busy === 'import'} onClick={importWallpapers}>
+            <Plus data-icon="inline-start" />{t('import')}
+          </Button>
+          <UpdateNotifications updates={updates} />
+        </div>
       </header>
       <main>
         {failure && <p className="notice error" role="alert">{failure}</p>}

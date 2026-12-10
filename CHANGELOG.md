@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add a toolbar bell that marks available updates and opens the shared update controls.
+
 ## 1.0.1
 
 - Preview live wallpapers in Details with a short, muted video and reduced-motion support.

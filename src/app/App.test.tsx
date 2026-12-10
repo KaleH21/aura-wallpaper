@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import i18n from '../i18n'
 import { desktop, type Wallpaper } from '../services/desktop'
 import { useWorkspace } from '../stores/workspace'
@@ -13,6 +13,7 @@ vi.mock('../services/desktop', async importOriginal => {
     desktop: {
       ...real.desktop, list: vi.fn(), favorite: vi.fn(), apply: vi.fn(), preferences: vi.fn(),
       monitors: vi.fn(), preview: vi.fn(),
+      checkUpdate: vi.fn(), installUpdate: vi.fn(),
     },
   }
 })
@@ -39,6 +40,19 @@ async function setup() {
   await mockWorkspace()
   render(<App />)
   return screen.findByRole('heading', { name: 'Violet Divide' })
+}
+
+function mockShowModal() {
+  const prototype = HTMLDialogElement.prototype
+  const descriptor = Object.getOwnPropertyDescriptor(prototype, 'showModal')
+  Object.defineProperty(prototype, 'showModal', {
+    configurable: true,
+    value(this: HTMLDialogElement) { this.open = true },
+  })
+  return () => {
+    if (descriptor) Object.defineProperty(prototype, 'showModal', descriptor)
+    else Reflect.deleteProperty(prototype, 'showModal')
+  }
 }
 
 test('shows the startup logo until the initial library request settles', async () => {
@@ -81,12 +95,7 @@ test('loads a muted live preview only in Details and unloads it when closed', as
   vi.mocked(desktop.preview).mockResolvedValue('/preview.mp4')
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {})
-  const dialogPrototype = HTMLDialogElement.prototype
-  const showModal = Object.getOwnPropertyDescriptor(dialogPrototype, 'showModal')
-  Object.defineProperty(dialogPrototype, 'showModal', {
-    configurable: true,
-    value(this: HTMLDialogElement) { this.open = true },
-  })
+  const restoreDialog = mockShowModal()
   try {
     render(<App />)
     await screen.findByRole('heading', { name: 'Violet Divide' })
@@ -100,9 +109,30 @@ test('loads a muted live preview only in Details and unloads it when closed', as
     fireEvent(screen.getByRole('dialog'), new Event('close'))
     await vi.waitFor(() => expect(video.hasAttribute('src')).toBe(false))
   } finally {
-    if (showModal) Object.defineProperty(dialogPrototype, 'showModal', showModal)
-    else Reflect.deleteProperty(dialogPrototype, 'showModal')
+    restoreDialog()
     vi.restoreAllMocks()
+  }
+})
+
+test('marks the update bell after the automatic check and installs only on request', async () => {
+  await mockWorkspace()
+  vi.useFakeTimers()
+  vi.mocked(desktop.checkUpdate).mockResolvedValue({ status: 'available', version: '1.0.2' })
+  vi.mocked(desktop.installUpdate).mockResolvedValue(undefined)
+  const restoreDialog = mockShowModal()
+  try {
+    render(<App />)
+    await act(() => vi.advanceTimersByTimeAsync(3000))
+    expect(desktop.checkUpdate).toHaveBeenCalledTimes(1)
+    expect(desktop.installUpdate).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Update notifications, version 1.0.2 available' }))
+    const notifications = within(screen.getByRole('dialog', { name: 'Update notifications' }))
+    expect(notifications.getByRole('status').textContent).toBe('Version 1.0.2 is available.')
+    await act(async () => fireEvent.click(notifications.getByRole('button', { name: 'Download and install' })))
+    expect(desktop.installUpdate).toHaveBeenCalledWith('1.0.2')
+    expect(desktop.checkUpdate).toHaveBeenCalledTimes(1)
+  } finally {
+    restoreDialog()
   }
 })
 

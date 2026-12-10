@@ -20,4 +20,4 @@ The Windows release build downloads checksum-pinned MPV, FFmpeg and FFprobe and 
 
 The [website](../website/docs/ARCHITECTURE.md) is an independent Astro SSG project in this repository. The Desktop and website builds own separate dependency and test scopes. Website release metadata is verified at build time.
 
-Signed release builds check for updates through Rust and Tauri Updater after the management window opens. The same commands handle manual checks and confirmed installation. Update packages travel over HTTPS and must carry a signature bound to the announced version. The static GitHub Releases manifest lets the website and update feed deploy independently.
+Signed release builds check for updates through Rust and Tauri Updater after the management window opens. The toolbar bell shows when an update is available and opens the same check and install controls used by Settings. Both surfaces share one frontend update state and one startup check. Update packages travel over HTTPS and must carry a signature bound to the announced version. The static GitHub Releases manifest lets the website and update feed deploy independently.

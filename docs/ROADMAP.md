@@ -22,5 +22,6 @@
 - [ ] Verify the 1.0.0 Windows ZIP on a clean system, including the bundled media tools and video playback without a separate setup script.
 - [x] Integrate Tauri Updater and add the signed Windows release workflow.
 - [x] Publish the HTTPS release manifest with production keys.
+- [x] Add the toolbar update bell and verify its notification and installation flow with frontend tests.
 - [ ] Verify an installed 0.1.2 client upgrades from the public feed when a later version is available.
 - [ ] Verify and publish the independent static product website. See the [website roadmap](../website/docs/ROADMAP.md).

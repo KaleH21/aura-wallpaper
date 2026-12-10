@@ -100,6 +100,9 @@ h2 { font-size: 19px; font-weight: 680; letter-spacing: -.02em; }
 .indicator { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
 
 .toolbar { display: flex; justify-content: space-between; gap: 12px; padding: 14px var(--gutter); border-bottom: 1px solid var(--border); }
+.toolbar-actions { display: flex; flex: none; gap: 8px; margin-inline-start: auto; }
+.update-bell { position: relative; }
+.update-dot { position: absolute; inset: 6px 6px auto auto; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--card); }
 .search { display: flex; align-items: center; gap: 10px; width: min(430px, 65%); min-width: 0; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--input); color: var(--muted); }
 .search input { width: 100%; min-width: 0; height: 38px; background: none; color: var(--text); outline: none; }
 .search input::placeholder { color: var(--muted); }
@@ -355,6 +358,7 @@ dd { margin: 4px 0 0; font-weight: 660; overflow-wrap: anywhere; }
 
 dialog { width: min(720px, calc(100% - 34px)); max-height: calc(100dvh - 34px); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 15px; background: var(--background); color: var(--text); box-shadow: var(--shadow); }
 dialog::backdrop { background: #070611b5; }
+.update-dialog { width: min(420px, calc(100% - 34px)); }
 .dialog-heading, .dialog-body, .dialog-footer { padding: 14px 17px; }
 .dialog-heading > div { min-width: 0; overflow-wrap: anywhere; }
 .dialog-heading, .dialog-footer { background: var(--card); }
