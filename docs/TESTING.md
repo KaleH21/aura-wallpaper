@@ -1,5 +1,7 @@
 # Testing
 
+The 1.0.1 frontend tests exercise opening Details for a live wallpaper, respecting reduced motion, and unloading the video when Details closes. The bundled FFmpeg encoded a 12-second test source into a muted 596,988-byte H.264 preview at 640×360 and 15 fps. FFprobe reported a duration of 10 seconds. Interactive Windows playback and memory acceptance remain on the roadmap.
+
 The 1.0.0 release changes passed desktop ESLint, TypeScript, eight frontend tests, Vite build, Rust formatting, Clippy, seven Rust unit tests and the FFmpeg profile integration test. The staged FFmpeg encoded an H.264 clip, FFprobe read its 320×180 video stream, and MPV decoded a frame.
 
 The local Windows GNU x64 NSIS installer was extracted and its app version, updater configuration and media tool hashes were verified. The extracted executable started its tray and created a library in an isolated directory. The download ZIP preserved the installer's SHA-256. A full installer and desktop playback smoke test on a clean Windows profile remains open.

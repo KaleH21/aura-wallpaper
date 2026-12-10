@@ -81,19 +81,27 @@ test('loads a muted live preview only in Details and unloads it when closed', as
   vi.mocked(desktop.preview).mockResolvedValue('/preview.mp4')
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {})
+  const dialogPrototype = HTMLDialogElement.prototype
+  const showModal = Object.getOwnPropertyDescriptor(dialogPrototype, 'showModal')
+  Object.defineProperty(dialogPrototype, 'showModal', {
+    configurable: true,
+    value(this: HTMLDialogElement) { this.open = true },
+  })
   try {
     render(<App />)
     await screen.findByRole('heading', { name: 'Violet Divide' })
     expect(desktop.preview).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Details' }))
-    const video = await screen.findByLabelText('Violet Divide')
+    const video = await screen.findByLabelText('Violet Divide', { selector: 'video' })
     expect(video).toBeInstanceOf(HTMLVideoElement)
     expect(video.getAttribute('src')).toBe('/preview.mp4')
     expect(video.hasAttribute('autoplay')).toBe(false)
     expect((video as HTMLVideoElement).muted).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    fireEvent(screen.getByRole('dialog'), new Event('close'))
     await vi.waitFor(() => expect(video.hasAttribute('src')).toBe(false))
   } finally {
+    if (showModal) Object.defineProperty(dialogPrototype, 'showModal', showModal)
+    else Reflect.deleteProperty(dialogPrototype, 'showModal')
     vi.restoreAllMocks()
   }
 })
