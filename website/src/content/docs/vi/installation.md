@@ -3,10 +3,10 @@ title: 'Cài đặt'
 description: 'Giải nén và cài gói Windows x64 sau khi kiểm tra nguồn tải và mã SHA-256.'
 locale: vi
 slug: installation
-updated: '2026-12-09'
+updated: '2026-12-10'
 order: 2
 group: start
-version: '1.0.2'
+version: '1.0.3'
 status: available
 ---
 
@@ -24,7 +24,7 @@ Kiểm tra bộ cài đã được duyệt và mã SHA-256 trên trang tải xu�
 ## SHA-256
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.2_x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.3_x64.zip
 ```
 
 > Thay tên tệp ví dụ bằng tệp vừa tải, rồi đối chiếu kết quả với mã kiểm tra của bản phát hành.

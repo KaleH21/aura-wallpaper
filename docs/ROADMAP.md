@@ -28,5 +28,6 @@
 - [x] Publish the HTTPS release manifest with production keys.
 - [x] Add the toolbar update bell and verify its notification and installation flow with frontend tests.
 - [x] Package the Windows 1.0.2 ZIP with the update bell and verify its public download and signed updater feed.
+- [x] Add the 1.0.3 feature highlights to Overview, verify the signed Windows updater and ZIP, and launch the packaged build on Windows 10.
 - [ ] Verify an installed 0.1.2 client upgrades from the public feed when a later version is available.
 - [ ] Verify and publish the independent static product website. See the [website roadmap](../website/docs/ROADMAP.md).

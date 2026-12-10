@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.0.3",
+    "publishedAt": "2026-12-10",
+    "channel": "stable",
+    "architecture": "x64",
+    "platform": "windows",
+    "installerType": "zip",
+    "downloadUrl": "https://github.com/KaleH21/aura-wallpaper/releases/download/v1.0.3/AuraWallpaper_1.0.3_x64.zip",
+    "fileSize": 73817152,
+    "sha256": "7e8a91ea2b5f94d0e8ad76e7673131782e43780a77826996aa449a22a3d4fdbd",
+    "signed": false,
+    "releaseNotes": {
+      "en": "Home introduces the local music library, the pinnable mini player, and saved YouTube videos and playlists. Local music keeps playing when the main window closes.",
+      "vi": "Trang chủ giới thiệu thư viện nhạc trên máy, trình phát thu nhỏ có thể ghim và video hoặc playlist YouTube đã lưu. Nhạc local tiếp tục phát khi đóng cửa sổ chính."
+    }
+  },
+  {
     "version": "1.0.2",
     "publishedAt": "2026-12-10",
     "channel": "stable",

@@ -4,6 +4,9 @@ Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm build`, `pnpm link
 
 ## Recorded locally
 
+- The 1.0.3 release pages passed ESLint, Astro Check, the production build and generated links for 63 routes. The local desktop and mobile Edge suite passed 15 cases, including both homepage paths to the feature details, axe accessibility checks and the mobile transfer budget. One desktop case is mobile-only. The four Node release and configuration tests also passed.
+- GitHub Actions passed the website suite and Lighthouse after pinning the runner to Ubuntu 24.04. Local Lighthouse completed on four routes, with SEO warnings for the default non-indexable local origin.
+
 - The 1.0.2 release metadata passed Prettier, ESLint, Astro Check, the production build, link validation, four Node tests and 13 Chromium desktop and mobile tests. The public Windows ZIP matched the SHA-256 listed on the download page.
 
 - The 1.0.1 public-version regression check covered downloads, changelogs and documentation in English and Vietnamese. Desktop and mobile Chromium passed 13 tests, with one desktop case reserved for mobile. Four Node tests, ESLint, Astro Check, the static build and production-origin link validation also passed. Prettier passed for the updated TypeScript files. The repository-wide check lists existing Windows line-ending differences and Astro formatting warnings.

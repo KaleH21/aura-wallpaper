@@ -11,3 +11,5 @@ With the versioned download page and Windows preview attached, the root-path bui
 Switching the homepage and gallery pictures to AVIF with WebP fallback removed 38 generated PNG variants totaling 7,485,445 bytes from the observed build output. The rebuilt homepage measured 9,466 bytes of gzip-compressed HTML and 7,501 bytes of linked gzip-compressed styles. These are artifact sizes. CSS handles the short menu and tab transitions, and the homepage no longer adds per-card scroll reveals.
 
 The local 1.0.0 build measured 9,415 bytes of gzip-compressed homepage HTML, 7,501 bytes of linked styles and 195 bytes of linked JavaScript. The Windows ZIP measures 77,064,142 bytes and is served through its download link. The Chromium mobile transfer-budget check passed.
+
+The root-path 1.0.3 build with the new feature section measured 9,953 bytes of gzip-compressed homepage HTML, 7,611 bytes of linked styles and 195 bytes of linked JavaScript. The mobile transfer-budget check passed in Edge. The download page links to the Windows ZIP on GitHub Releases.

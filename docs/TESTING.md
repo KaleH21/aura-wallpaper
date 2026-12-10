@@ -1,5 +1,15 @@
 # Testing
 
+## AuraWallpaper 1.0.3 release
+
+ESLint, TypeScript, 14 Vitest tests, Vite, Rust formatting, Clippy and 12 Rust unit tests passed. The new regression test opens the YouTube source directly from the release highlights on Overview.
+
+Windows CI passed for the release source. The separate MPV integration test replayed the MP3, FLAC and WAV fixtures against 1.0.3.
+
+The signed Windows workflow attached the 73,817,152-byte ZIP. Its SHA-256 is `7e8a91ea2b5f94d0e8ad76e7673131782e43780a77826996aa449a22a3d4fdbd`. The ZIP contains the same NSIS executable as the updater asset. The production updater key verified the executable and signed filename. The executable inside the NSIS payload is x64 and carries version 1.0.3. Its payload includes MPV, FFmpeg and FFprobe.
+
+The extracted executable started in an isolated Windows 10 profile. WebView2 displayed the Overview release highlights and followed the YouTube shortcut. The packaged app opened its music database and registered the YouTube WebView2 adapter. The installer has an updater signature and its Windows Authenticode status is `NotSigned`.
+
 ## YouTube links
 
 ESLint, TypeScript, 13 Vitest tests, the Vite production build, Rust formatting, Clippy and 12 Rust unit tests passed. Regression tests verify link validation, loading the player only after selection, detaching it on focus loss and offering the browser fallback.

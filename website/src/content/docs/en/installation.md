@@ -3,10 +3,10 @@ title: 'Installation'
 description: 'Extract and install the Windows x64 download after verifying its source and checksum.'
 locale: en
 slug: installation
-updated: '2026-12-09'
+updated: '2026-12-10'
 order: 2
 group: start
-version: '1.0.2'
+version: '1.0.3'
 status: available
 ---
 
@@ -24,7 +24,7 @@ Check the download page for an approved installer and its SHA-256. The package t
 ## SHA-256
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.2_x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\AuraWallpaper_1.0.3_x64.zip
 ```
 
 > Replace the example filename with the one you downloaded, then compare the result against the release checksum.
