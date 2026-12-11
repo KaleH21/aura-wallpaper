@@ -53,6 +53,7 @@ export const desktop = {
   favorite: (id: number, enabled: boolean) => invoke<void>('favorite', { id, enabled }),
   import: () => invoke<Wallpaper[]>('pick_wallpapers'),
   apply: (id: number, monitor: string, scaling: string) => invoke<void>('apply_wallpaper', { id, monitor, scaling }),
+  applyLockScreen: (id: number) => invoke<void>('apply_lock_screen', { id }),
   restore: (monitor: string) => invoke<void>('restore_wallpaper', { monitor }),
   optimize: (id: number) => invoke<void>('optimize_wallpaper', { id }),
   preview: async (id: number) => convertFileSrc(await invoke<string>('wallpaper_preview', { id })),

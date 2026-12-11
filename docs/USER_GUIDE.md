@@ -6,6 +6,8 @@ Use Performance to pause or stop live wallpaper and view reported process workin
 
 Open the toolbar bell to see the update status, check for a newer version, or download and install an available update. A dot on the bell marks an available update.
 
+In **Details**, choose **Set lock screen picture** for an image or **Use still frame on lock screen** for a video. Press `Win + L` after Aura confirms the update. To switch back to Spotlight or Slideshow, open **Windows Settings → Personalization → Lock screen**.
+
 ## Local music
 
 Open **Music** and select **Add audio files** to add MP3, FLAC or WAV tracks from your computer. Search by title or artist, play a song, or use its options to queue it or add it to a playlist. If a file moves, use **Locate audio file** to point Aura to the new location. **Remove from library** removes Aura's reference and playlist entries while keeping the file on disk.

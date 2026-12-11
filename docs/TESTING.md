@@ -1,5 +1,11 @@
 # Testing
 
+## Lock screen picture
+
+ESLint, TypeScript, the Vite production build and all 16 Vitest tests passed. The two new cases verify that the Details dialog sends static images and live wallpaper IDs to the lock screen command and leaves desktop wallpaper selection alone. Rust formatting, Clippy for all targets and 12 Rust tests passed with the Windows x64 toolchain. The three opt-in native media tests were skipped.
+
+The packaged Windows 10 and 11 lock screen checks remain in the roadmap.
+
 ## AuraWallpaper 1.0.3 release
 
 ESLint, TypeScript, 14 Vitest tests, Vite, Rust formatting, Clippy and 12 Rust unit tests passed. The new regression test opens the YouTube source directly from the release highlights on Overview.

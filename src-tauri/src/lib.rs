@@ -4,6 +4,7 @@ mod discover;
 mod download;
 mod error;
 mod library;
+mod lock_screen;
 mod media;
 mod metrics;
 mod music;
@@ -406,6 +407,16 @@ fn apply_wallpaper(app: AppHandle, id: i64, monitor: String, scaling: String) ->
 }
 
 #[tauri::command]
+async fn apply_lock_screen(app: AppHandle, id: i64) -> Result<()> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let picture = app.state::<Library>().fallback(id)?;
+        lock_screen::apply(&picture)
+    })
+    .await
+    .map_err(|_| Error::Internal)?
+}
+
+#[tauri::command]
 fn restore_wallpaper(app: AppHandle, monitor: String) -> Result<()> {
     let (id, scaling) = app.state::<Library>().previous(&monitor)?;
     apply(&app, id, &monitor, &scaling, true)
@@ -586,6 +597,7 @@ pub fn run() -> tauri::Result<()> {
             pick_wallpapers,
             list_monitors,
             apply_wallpaper,
+            apply_lock_screen,
             restore_wallpaper,
             playback,
             optimize_wallpaper,

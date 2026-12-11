@@ -28,6 +28,8 @@ pub enum Error {
     MediaTool,
     #[error("Explorer did not expose a compatible desktop surface. A static image was applied.")]
     DesktopUnavailable,
+    #[error("Windows could not set the lock screen picture.")]
+    LockScreen(#[source] windows::core::Error),
 }
 
 impl Serialize for Error {
@@ -49,6 +51,7 @@ impl Serialize for Error {
             Self::Transfer => "TRANSFER",
             Self::MediaTool => "MEDIA_TOOL",
             Self::DesktopUnavailable => "DESKTOP_UNAVAILABLE",
+            Self::LockScreen(_) => "LOCK_SCREEN",
         };
         #[derive(Serialize)]
         struct Response<'a> {

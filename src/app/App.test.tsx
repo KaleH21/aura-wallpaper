@@ -12,7 +12,7 @@ vi.mock('../services/desktop', async importOriginal => {
     ...real, imageUrl: () => '/sample.jpg',
     desktop: {
       ...real.desktop, list: vi.fn(), favorite: vi.fn(), apply: vi.fn(), preferences: vi.fn(),
-      monitors: vi.fn(), preview: vi.fn(),
+      monitors: vi.fn(), preview: vi.fn(), applyLockScreen: vi.fn(),
       checkUpdate: vi.fn(), installUpdate: vi.fn(),
     },
   }
@@ -95,6 +95,28 @@ test('applies the featured wallpaper through the desktop service', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Apply wallpaper' }))
   expect(desktop.apply).toHaveBeenCalledWith(7, '', 'fill')
   expect(await screen.findByText('Wallpaper applied')).toBeTruthy()
+})
+
+test.each([
+  ['static', 'Set lock screen picture'],
+  ['live', 'Use still frame on lock screen'],
+] as const)('sets a lock screen picture from a %s library item', async (kind, label) => {
+  await mockWorkspace()
+  vi.mocked(desktop.list).mockResolvedValue([{ ...sample, kind }])
+  vi.mocked(desktop.preview).mockResolvedValue('')
+  vi.mocked(desktop.applyLockScreen).mockResolvedValue()
+  const restoreDialog = mockShowModal()
+  try {
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Details' }))
+    const details = await screen.findByRole('dialog')
+    fireEvent.click(within(details).getByRole('button', { name: label }))
+    expect(desktop.applyLockScreen).toHaveBeenCalledWith(7)
+    expect(desktop.apply).not.toHaveBeenCalled()
+    expect(await within(details).findByText('Lock screen picture updated')).toBeTruthy()
+  } finally {
+    restoreDialog()
+  }
 })
 
 test('loads a muted live preview only in Details and unloads it when closed', async () => {

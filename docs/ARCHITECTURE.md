@@ -12,6 +12,8 @@ Static wallpaper uses IDesktopWallpaper. A live session owns a native child surf
 
 WorkerW selection checks Explorer ownership and client bounds for the target monitor. Fullscreen detection excludes AuraWallpaper's own windows.
 
+The lock screen action resolves the library item's existing JPEG variant and passes it to Windows using `LockScreen.SetImageFileAsync` on a blocking Rust worker. The per-user Windows lock screen owns the resulting image. Live wallpapers supply the still frame created during import.
+
 A small native window receives power, session and display changes while the main window is closed. Closing the management window destroys its WebView and retains the tray engine. The explicit exit command stops playback and releases native resources. The Rust event loop owns MPV hosts and releases them when the desktop is unavailable. Foreground coverage and player liveness are sampled while live playback is configured.
 
 Local music uses a separate Rust worker with a bounded command channel and one audio-only MPV child. The worker owns the queue, process and IPC pipe. Closing the main or mini player window destroys its own WebView while the worker keeps playing. The native tray and Windows System Media Transport Controls send commands to the same worker. SMTC attaches to the persistent system-events window. React subscribes to revisioned playback snapshots and lightweight position events. The track library is paged in SQLite and references original files. The asset protocol serves only generated music covers from a scoped cache.

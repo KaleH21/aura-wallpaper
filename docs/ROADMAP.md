@@ -6,6 +6,7 @@
 - [x] Rework Playlists, Downloads, Performance, and Settings, and verify the startup logo and its timed handoff to the workspace.
 - [ ] Verify the refreshed interface in packaged WebView2 and compare library load time, detail preview latency, and memory while scrolling with the previous build.
 - [ ] Verify actual static apply and restore across Windows versions. Static import, thumbnails, history and deduplication have automated coverage.
+- [ ] Verify lock screen picture application in packaged Windows 10/11. Apply an imported image and a still frame from a video, check each using `Win + L`, and verify that the desktop wallpaper selection and playback policy are preserved. Check the error shown when personalization policy blocks the operation.
 - [x] Verify the native WorkerW proof of concept with MPV and a generated video on Windows build 26300.
 - [x] Verify automatic Eco playback on Windows and validate Balanced, Eco and 540p output through FFmpeg.
 - [ ] Verify Windows 1.0.1 preview playback and cleanup in packaged WebView2, seamless preparation when changing profile, and Eco playback on battery.

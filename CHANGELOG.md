@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Set the Windows lock screen picture from a library image or a still frame from a live wallpaper.
+
 ## 1.0.3
 
 - Introduce the new music tools on the AuraWallpaper and product website homepages.

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, Monitor as DisplayIcon, Sparkles, X } from 'lucide-react'
+import { Check, Lock, Monitor as DisplayIcon, Sparkles, X } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { desktop, errorText, imageUrl, type Monitor, type Wallpaper } from '../services/desktop'
+
+type Action = 'apply' | 'lockScreen' | 'optimize'
 
 function LivePreview({ id, name, poster }: { id: number; name: string; poster: string }) {
   const { t } = useTranslation()
@@ -45,7 +47,7 @@ export default function WallpaperDetails({ item, close }: { item: Wallpaper; clo
   const [displays, setDisplays] = useState<Monitor[]>([])
   const [monitor, setMonitor] = useState('')
   const [scaling, setScaling] = useState('fill')
-  const [busy, setBusy] = useState<'apply' | 'optimize'>()
+  const [busy, setBusy] = useState<Action>()
   const [failure, setFailure] = useState('')
   const [notice, setNotice] = useState('')
   useEffect(() => {
@@ -56,12 +58,14 @@ export default function WallpaperDetails({ item, close }: { item: Wallpaper; clo
     })
     return () => { active = false }
   }, [t])
-  async function perform(action: 'apply' | 'optimize', task: () => Promise<void>, message: string) {
+  async function perform(action: Action, task: () => Promise<void>, message: string) {
     if (busy) return
     setBusy(action)
     setFailure('')
     setNotice('')
-    try { await task(); setNotice(message) } catch (error) { setFailure(errorText(error, t('error'))) }
+    try { await task(); setNotice(message) } catch (error) {
+      setFailure(action === 'lockScreen' ? t('lockScreenError') : errorText(error, t('error')))
+    }
     finally { setBusy(undefined) }
   }
   return <dialog ref={dialog} aria-labelledby="wallpaper-title" onClose={close}>
@@ -98,6 +102,10 @@ export default function WallpaperDetails({ item, close }: { item: Wallpaper; clo
         {notice && <p className="dialog-success" role="status"><Check />{notice}</p>}
         <div className="button-row">
           <Button disabled={Boolean(busy)} aria-busy={busy === 'apply'} onClick={() => void perform('apply', () => desktop.apply(item.id, monitor, scaling), t('success'))}><DisplayIcon />{t('apply')}</Button>
+          <Button disabled={Boolean(busy)} aria-busy={busy === 'lockScreen'} variant="outline"
+            onClick={() => void perform('lockScreen', () => desktop.applyLockScreen(item.id), t('lockScreenApplied'))}>
+            <Lock />{t(item.kind === 'live' ? 'applyFrameToLockScreen' : 'applyLockScreen')}
+          </Button>
           {item.kind === 'live' && <Button disabled={Boolean(busy)} aria-busy={busy === 'optimize'} variant="outline"
             onClick={() => void perform('optimize', () => desktop.optimize(item.id), t('optimized'))}><Sparkles />{t('optimize')}</Button>}
         </div>
